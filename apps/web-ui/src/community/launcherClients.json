@@ -1,0 +1,15 @@
+{
+  "battlenet": "client(\"battle.net launcher.exe\")",
+  "epic-games": "client(\"epicgameslauncher.exe\")\nformat(\"msi\")",
+  "steam": "client(\"steam.exe\")",
+  "black-desert-kr": "client(\"blackdesertlauncher.exe\")\nlanguage(\"ko\")\nentry(\"play\")",
+  "ea-app": "client(\"eadesktop.exe\")",
+  "gog-galaxy": "client(\"galaxyclient.exe\")\nloopback(\"127.0.0.238\")",
+  "hoyoplay": "client(\"hoyoplay.exe\")\nclient(\"launcher.exe\")",
+  "nexon-plug": "client(\"nexonplug.exe\")\nlanguage(\"ko\")\nentry(\"web\")",
+  "purple": "client(\"purple.exe\")",
+  "riot-client": "client(\"riotclientservices.exe\")\nentry(\"channel\")",
+  "rockstar": "client(\"launcherpatcher.exe\")\nentry(\"service\")",
+  "stove": "client(\"stove.exe\")\nclient(\"stoveclient.exe\")",
+  "ubisoft-connect": "client(\"ubisoftconnect.exe\")\nclient(\"upc.exe\")\nclient(\"uplay.exe\")"
+}

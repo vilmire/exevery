@@ -1,0 +1,94 @@
+schema_version: 1
+id: epic_games
+slug: epic-games
+display_name: Epic Games Launcher
+vendor: Epic Games, Inc.
+category: game
+support_level: unknown
+risk_level: low
+summary: Epic Games Launcher in a 3D Metal container (ARM64 Wine + FEX, DXMT).
+search:
+  aliases:
+    - epic
+    - epic games
+    - egs
+    - 에픽
+    - 에픽게임즈
+  tags:
+    - game
+    - store
+    - launcher
+    - metal
+    - dxmt
+app:
+  homepage: https://store.epicgames.com/
+  supported_versions:
+    - latest
+  installer:
+    source: official_url
+    download_url: https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncherInstaller.msi
+    accepted_patterns:
+      - EpicGamesLauncherInstaller*.msi
+      - EpicInstaller*.msi
+    checksum_required: false
+  executable:
+    candidates:
+      - C:/Program Files/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe
+      - C:/Program Files (x86)/Epic Games/Launcher/Portal/Binaries/Win64/EpicGamesLauncher.exe
+      - C:/Program Files/Epic Games/Launcher/Portal/Binaries/Win32/EpicGamesLauncher.exe
+      - C:/Program Files (x86)/Epic Games/Launcher/Portal/Binaries/Win32/EpicGamesLauncher.exe
+runtime_lock:
+  vm_image: exevery-macos-arm64-fex-wine-v1
+  wine: exevery-metal-runner wine
+  translation:
+    engine: fex-arm64ec-wow64
+    version: athei-fex-83d5b75d4
+  prefix_arch: win64
+  graphics:
+    mode: host-metal-dxmt
+runtime_variants:
+  - id: host-metal-v1-arm64-fex
+    label: macOS Host Metal v1 (ARM64 Wine + FEX, DXMT)
+    status: preferred
+    support_level: unknown
+    risk_level: low
+    runtime_lock:
+      vm_image: exevery-macos-arm64-fex-wine-v1
+      wine: exevery-metal-runner wine
+      translation:
+        engine: fex-arm64ec-wow64
+        version: athei-fex-83d5b75d4
+      prefix_arch: win64
+runtime_policy:
+  mode: isolated
+  group: experimental
+storage:
+  isolation: per_app
+  shared_downloads: true
+  shared_documents: true
+  custom_mounts: []
+network:
+  required: true
+  allow_background_services: true
+recipe: install.luau
+verification:
+  checks:
+    - install_success
+    - executable_exists
+    - relaunch_success
+  checklist:
+    - id: install
+      label: Epic Games MSI installer completes
+      status: untested
+      required_for: installable
+    - id: executable
+      label: Installed EpicGamesLauncher.exe exists
+      status: untested
+      required_for: launchable
+    - id: relaunch
+      label: Epic Games Launcher relaunch with -SkipBuildPatchPrereq -no-cef-sandbox passes
+      status: untested
+      required_for: verified
+known_issues: []
+catalog:
+  trust_level: curated

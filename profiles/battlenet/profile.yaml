@@ -1,0 +1,93 @@
+schema_version: 1
+id: battlenet
+slug: battlenet
+display_name: Battle.net
+vendor: Blizzard Entertainment
+category: game
+support_level: unknown
+risk_level: low
+summary: Blizzard Battle.net launcher in a 3D Metal container (ARM64 Wine + FEX, DXMT).
+search:
+  aliases:
+    - battlenet
+    - battle.net
+    - blizzard
+    - overwatch
+    - 오버워치
+    - 배틀넷
+  tags:
+    - game
+    - store
+    - launcher
+    - metal
+    - dxmt
+app:
+  homepage: https://www.blizzard.com/apps/battle.net/desktop
+  supported_versions:
+    - latest
+  installer:
+    source: official_url
+    download_url: https://downloader.battle.net/download/getInstallerForGame?os=win&gameProgram=BATTLENET_APP&version=Live
+    accepted_patterns:
+      - Battle.net-Setup.exe
+      - Battle.net-Setup*.exe
+    checksum_required: false
+  executable:
+    candidates:
+      - C:/Program Files (x86)/Battle.net/Battle.net Launcher.exe
+      - C:/Program Files (x86)/Battle.net/Battle.net.exe
+runtime_lock:
+  vm_image: exevery-macos-arm64-fex-wine-v1
+  wine: exevery-metal-runner wine
+  translation:
+    engine: fex-arm64ec-wow64
+    version: athei-fex-83d5b75d4
+  prefix_arch: win64
+  graphics:
+    mode: host-metal-dxmt
+runtime_variants:
+  - id: host-metal-v1-arm64-fex
+    label: macOS Host Metal v1 (ARM64 Wine + FEX, DXMT)
+    status: preferred
+    support_level: unknown
+    risk_level: low
+    runtime_lock:
+      vm_image: exevery-macos-arm64-fex-wine-v1
+      wine: exevery-metal-runner wine
+      translation:
+        engine: fex-arm64ec-wow64
+        version: athei-fex-83d5b75d4
+      prefix_arch: win64
+runtime_policy:
+  mode: isolated
+  group: experimental
+storage:
+  isolation: per_app
+  shared_downloads: true
+  shared_documents: true
+  custom_mounts: []
+network:
+  required: true
+  allow_background_services: true
+recipe: install.luau
+verification:
+  checks:
+    - install_success
+    - executable_exists
+    - relaunch_success
+  checklist:
+    - id: install
+      label: Battle.net bootstrap installer completes
+      status: untested
+      required_for: installable
+    - id: executable
+      label: Installed Battle.net Launcher.exe exists
+      status: untested
+      required_for: launchable
+    - id: relaunch
+      label: Battle.net client relaunch passes
+      status: untested
+      required_for: verified
+known_issues: []
+catalog:
+  trust_level: curated

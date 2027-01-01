@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "instance_id": "notes-editor.default",
+      "profile_slug": "notes-editor",
+      "display_name": "Default environment",
+      "status": "installed",
+      "installed_at": "2026-05-20T12:30:00Z",
+      "created_at": "2026-05-20T12:30:00Z",
+      "updated_at": "2026-05-20T12:30:10Z",
+      "env_id": "default",
+      "active_session_id": "session-notes-ready",
+      "runtime_ready": true
+    }
+  ]
+}

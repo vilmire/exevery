@@ -1,0 +1,69 @@
+{
+  "apps": [
+    {
+      "slug": "notes-editor",
+      "name": "Notes Editor",
+      "summary": "Text editor for Windows.",
+      "support_level": "usable_basic",
+      "risk_level": "low",
+      "runtime_policy": {
+        "mode": "shared",
+        "group": "general"
+      },
+      "launchable": true,
+      "installer_source": "official_download"
+    },
+    {
+      "slug": "text-viewer",
+      "name": "Text Viewer",
+      "summary": "Document viewer for Windows.",
+      "support_level": "unknown",
+      "risk_level": "low",
+      "runtime_policy": {
+        "mode": "shared",
+        "group": "general"
+      },
+      "launchable": false,
+      "installer_source": "official_download"
+    },
+    {
+      "slug": "steam",
+      "name": "Steam",
+      "summary": "Steam Windows client in a 3D Metal container (ARM64 Wine + FEX, DXMT).",
+      "support_level": "unknown",
+      "risk_level": "low",
+      "runtime_policy": {
+        "mode": "isolated",
+        "group": "experimental"
+      },
+      "launchable": true,
+      "installer_source": "official_download"
+    },
+    {
+      "slug": "battlenet",
+      "name": "Battle.net",
+      "summary": "Blizzard Battle.net launcher in a 3D Metal container (ARM64 Wine + FEX, DXMT).",
+      "support_level": "unknown",
+      "risk_level": "low",
+      "runtime_policy": {
+        "mode": "isolated",
+        "group": "experimental"
+      },
+      "launchable": true,
+      "installer_source": "official_download"
+    },
+    {
+      "slug": "epic-games",
+      "name": "Epic Games Launcher",
+      "summary": "Epic Games Launcher in a 3D Metal container (ARM64 Wine + FEX, DXMT).",
+      "support_level": "unknown",
+      "risk_level": "low",
+      "runtime_policy": {
+        "mode": "isolated",
+        "group": "experimental"
+      },
+      "launchable": true,
+      "installer_source": "official_download"
+    }
+  ]
+}

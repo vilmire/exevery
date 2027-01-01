@@ -1,0 +1,90 @@
+schema_version: 1
+id: steam
+slug: steam
+display_name: Steam
+vendor: Valve Corporation
+category: game
+support_level: unknown
+risk_level: low
+summary: Steam Windows client in a 3D Metal container (ARM64 Wine + FEX, DXMT).
+search:
+  aliases:
+    - steam
+    - valve
+    - 스팀
+  tags:
+    - game
+    - store
+    - launcher
+    - metal
+    - dxmt
+app:
+  homepage: https://store.steampowered.com/
+  supported_versions:
+    - latest
+  installer:
+    source: official_url
+    download_url: https://cdn.cloudflare.steamstatic.com/client/installer/SteamSetup.exe
+    accepted_patterns:
+      - SteamSetup.exe
+      - SteamSetup*.exe
+    checksum_required: false
+  executable:
+    candidates:
+      - C:/Program Files (x86)/Steam/steam.exe
+      - C:/Program Files/Steam/steam.exe
+runtime_lock:
+  vm_image: exevery-macos-arm64-fex-wine-v1
+  wine: exevery-metal-runner wine
+  translation:
+    engine: fex-arm64ec-wow64
+    version: athei-fex-83d5b75d4
+  prefix_arch: win64
+  graphics:
+    mode: host-metal-dxmt
+runtime_variants:
+  - id: host-metal-v1-arm64-fex
+    label: macOS Host Metal v1 (ARM64 Wine + FEX, DXMT)
+    status: preferred
+    support_level: unknown
+    risk_level: low
+    runtime_lock:
+      vm_image: exevery-macos-arm64-fex-wine-v1
+      wine: exevery-metal-runner wine
+      translation:
+        engine: fex-arm64ec-wow64
+        version: athei-fex-83d5b75d4
+      prefix_arch: win64
+runtime_policy:
+  mode: isolated
+  group: experimental
+storage:
+  isolation: per_app
+  shared_downloads: true
+  shared_documents: true
+  custom_mounts: []
+network:
+  required: true
+  allow_background_services: true
+recipe: install.luau
+verification:
+  checks:
+    - install_success
+    - executable_exists
+    - relaunch_success
+  checklist:
+    - id: install
+      label: Steam bootstrap installer completes
+      status: untested
+      required_for: installable
+    - id: executable
+      label: Installed steam.exe exists
+      status: untested
+      required_for: launchable
+    - id: relaunch
+      label: Steam client relaunch with -no-cef-sandbox passes
+      status: untested
+      required_for: verified
+known_issues: []
+catalog:
+  trust_level: curated

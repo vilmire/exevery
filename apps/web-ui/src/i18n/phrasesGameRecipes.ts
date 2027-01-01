@@ -1,0 +1,150 @@
+import { PHRASES_RECIPE_COPIES } from './phrasesRecipeCopies';
+import type { PhraseEntry } from './types';
+
+export const PHRASES_GAME_RECIPES: Record<string, PhraseEntry> = {
+  ...PHRASES_RECIPE_COPIES,
+  "Settings history": {
+    "en": "Settings history",
+    "ko": "설정 내역",
+    "ja": "設定履歴",
+    "zh-Hans": "设置历史记录",
+    "zh-Hant": "設定記錄",
+    "de": "Einstellungsverlauf",
+    "fr": "Historique des réglages",
+    "es": "Historial de ajustes",
+    "pt-BR": "Histórico de configurações",
+    "ru": "История настроек"
+  },
+  "Launch settings": {
+    "en": "Launch settings",
+    "ko": "실행 설정",
+    "ja": "起動設定",
+    "zh-Hans": "启动设置",
+    "zh-Hant": "啟動設定",
+    "de": "Startoptionen",
+    "fr": "Options de lancement",
+    "es": "Opciones de inicio",
+    "pt-BR": "Opções de inicialização",
+    "ru": "Параметры запуска"
+  },
+  "Check the recipe and current settings, then preview again.": {
+    "en": "Check the recipe and current settings, then preview again.",
+    "ko": "레시피와 현재 설정을 확인하고 변경 내용을 다시 확인하세요.",
+    "ja": "レシピと現在の設定を確認し、もう一度プレビューしてください。",
+    "zh-Hans": "检查配方和当前设置，然后重新预览。",
+    "zh-Hant": "檢查配方與目前設定後重新預覽。",
+    "de": "Prüfe Rezept und Einstellungen und öffne die Vorschau erneut.",
+    "fr": "Vérifiez la recette et les réglages, puis relancez l’aperçu.",
+    "es": "Revisa la receta y los ajustes y vuelve a abrir la vista previa.",
+    "pt-BR": "Confira a receita e os ajustes e abra a prévia novamente.",
+    "ru": "Проверьте рецепт и текущие настройки и снова откройте предпросмотр."
+  },
+  "Reopen the Windows environment for all changes to take effect.": {
+    "en": "Reopen the Windows environment for all changes to take effect.",
+    "ko": "모든 변경 사항을 적용하려면 Windows 환경을 다시 여세요.",
+    "ja": "すべての変更を反映するには Windows 環境を開き直してください。",
+    "zh-Hans": "重新打开 Windows 环境以使所有更改生效。",
+    "zh-Hant": "重新開啟 Windows 環境讓所有變更生效。",
+    "de": "Öffne die Windows-Umgebung erneut, um alle Änderungen zu übernehmen.",
+    "fr": "Rouvrez l’environnement Windows pour appliquer tous les changements.",
+    "es": "Vuelve a abrir el entorno de Windows para aplicar todos los cambios.",
+    "pt-BR": "Reabra o ambiente Windows para aplicar todas as alterações.",
+    "ru": "Откройте среду Windows заново, чтобы применить все изменения."
+  },
+  "Preview changes": {
+    "en": "Preview changes",
+    "ko": "변경 내용 확인",
+    "ja": "変更内容を確認",
+    "zh-Hans": "预览更改",
+    "zh-Hant": "預覽變更",
+    "de": "Änderungen ansehen",
+    "fr": "Aperçu des changements",
+    "es": "Vista previa de cambios",
+    "pt-BR": "Ver alterações",
+    "ru": "Просмотр изменений"
+  },
+  "Resolution": {
+    "en": "Resolution",
+    "ko": "해상도",
+    "ja": "解像度",
+    "zh-Hans": "分辨率",
+    "zh-Hant": "解析度",
+    "de": "Auflösung",
+    "fr": "Résolution",
+    "es": "Resolución",
+    "pt-BR": "Resolução",
+    "ru": "Разрешение"
+  },
+  "Display and performance": {
+    "en": "Display and performance",
+    "ko": "화면 및 성능",
+    "ja": "画面とパフォーマンス",
+    "zh-Hans": "显示与性能",
+    "zh-Hant": "顯示與效能",
+    "de": "Anzeige und Leistung",
+    "fr": "Affichage et performances",
+    "es": "Pantalla y rendimiento",
+    "pt-BR": "Tela e desempenho",
+    "ru": "Экран и производительность"
+  },
+  "Program settings": {
+    "en": "Program settings",
+    "ko": "프로그램 설정",
+    "ja": "プログラム設定",
+    "zh-Hans": "程序设置",
+    "zh-Hant": "程式設定",
+    "de": "Programmeinstellungen",
+    "fr": "Réglages du programme",
+    "es": "Ajustes del programa",
+    "pt-BR": "Ajustes do programa",
+    "ru": "Настройки программы"
+  },
+  "Undo recipe": {
+    "en": "Undo recipe",
+    "ko": "레시피 되돌리기",
+    "ja": "レシピを取り消す",
+    "zh-Hans": "撤销配方",
+    "zh-Hant": "復原配方",
+    "de": "Rezept rückgängig machen",
+    "fr": "Annuler la recette",
+    "es": "Deshacer receta",
+    "pt-BR": "Desfazer receita",
+    "ru": "Отменить рецепт"
+  },
+  "Windows compatibility mode": {
+    "en": "Windows compatibility mode",
+    "ko": "Windows 호환 모드",
+    "ja": "Windows 互換モード",
+    "zh-Hans": "Windows 兼容模式",
+    "zh-Hant": "Windows 相容模式",
+    "de": "Windows-Kompatibilitätsmodus",
+    "fr": "Mode de compatibilité Windows",
+    "es": "Modo de compatibilidad de Windows",
+    "pt-BR": "Modo de compatibilidade do Windows",
+    "ru": "Режим совместимости Windows"
+  },
+  "VSync (INI)": {
+    "en": "VSync (INI)",
+    "ko": "수직 동기화(INI)",
+    "ja": "垂直同期（INI）",
+    "zh-Hans": "垂直同步（INI）",
+    "zh-Hant": "垂直同步（INI）",
+    "de": "VSync (INI)",
+    "fr": "Synchro verticale (INI)",
+    "es": "Sincronización vertical (INI)",
+    "pt-BR": "Sincronia vertical (INI)",
+    "ru": "Вертикальная синхронизация (INI)"
+  },
+  "Key mapping": {
+    "en": "Key mapping",
+    "ko": "키 매핑",
+    "ja": "キー割り当て",
+    "zh-Hans": "按键映射",
+    "zh-Hant": "按鍵對應",
+    "de": "Tastenbelegung",
+    "fr": "Affectation des touches",
+    "es": "Asignación de teclas",
+    "pt-BR": "Mapeamento de teclas",
+    "ru": "Назначение клавиш"
+  },
+};

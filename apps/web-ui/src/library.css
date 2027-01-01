@@ -1,0 +1,200 @@
+/*
+ * The library's pictures (app/libraryArt.ts): box art on the cards, and the
+ * picture behind an app's sheet. Loaded after styles.css, whose shelf it builds
+ * on. A picture fades in once. Pointing at it never shifts a card.
+ */
+
+/* ── What stands behind the head of a sheet ─────────────────────────────── */
+.art-wall { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* None: a little of the icon's colour, or of the title's own, in the corner. */
+.art-wall[data-look='quiet']::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.3;
+  background: radial-gradient(70% 150% at 100% 0, var(--tone-2, transparent), transparent);
+}
+/* A picture has a dark ground in both themes, so the title on it reads the same whatever it shows. */
+.art-wall[data-look='picture'] { background: linear-gradient(200deg, var(--tone-1, #201f4c), #17162b 80%); }
+.art-layer, .art-layer > img { position: absolute; }
+.art-layer { inset: 0; }
+.art-picture { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--x, 60%) var(--y, 28%); }
+.art-light { inset: -6%; width: 112%; height: 112%; object-fit: fill; opacity: 0.8; }
+/* The title is in the picture: all of it, running out into its own colours. */
+.art-layer[data-shape='titled'] .art-picture {
+  left: auto; right: 0; width: auto; max-width: 78%; object-fit: cover; object-position: 100% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.12) 12%, rgba(0, 0, 0, 0.62) 30%, #000 46%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.12) 12%, rgba(0, 0, 0, 0.62) 30%, #000 46%);
+}
+/* A box, standing beside the title. */
+.art-layer[data-shape='box'] .art-picture {
+  inset: 18px 60px 18px auto; width: auto; height: calc(100% - 36px); border-radius: 7px; object-fit: contain;
+  box-shadow: 0 10px 28px -6px rgba(8, 7, 20, 0.6), 0 0 0 1px rgba(255, 246, 229, 0.12);
+}
+/* As much darker as the user wants it, and dark under the title. */
+.art-wall[data-look='picture']::before, .art-wall[data-look='picture']::after { content: ''; position: absolute; z-index: 1; inset: 0; }
+.art-wall[data-look='picture']::before { background: #0c0b1c; opacity: var(--dim, 0); }
+.art-wall[data-look='picture']::after {
+  background: linear-gradient(0deg, rgba(14, 13, 32, 0.86), rgba(14, 13, 32, 0.74) 22%, rgba(14, 13, 32, 0.46) 44%, rgba(14, 13, 32, 0.16) 68%, transparent 88%);
+}
+/* What stands at the right is not under the title. */
+.art-wall:has(.art-layer:not([data-shape='fill']))::after { -webkit-mask-image: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.15) 72%); mask-image: linear-gradient(90deg, #000 40%, rgba(0, 0, 0, 0.15) 72%); }
+.is-arriving { animation: art-arrive 320ms linear; }
+@keyframes art-arrive { from { opacity: 0; } }
+
+/* ── The shelf ──────────────────────────────────────────────────────────── */
+/* Nothing here depends on an open sheet: the tiles behind it stay where they are. */
+.library-split > .library-grid { margin: 0; padding: 16px var(--ex-page-x) 32px; gap: 24px 18px; }
+.library-grid[data-icon-size='medium'] { gap: 20px 16px; }
+.library-grid[data-icon-size='small'] { gap: 16px 12px; }
+
+.library-section[hidden] { display: none; }
+.library-section { grid-column: 1 / -1; margin: 6px 0 -8px; color: var(--ex-text-primary); font-size: var(--ex-fs-lg); font-weight: 680; letter-spacing: -0.015em; line-height: 1.3; }
+.library-tile[data-kind='games'] ~ .library-section { margin-top: 18px; }
+
+/* ── Game cards ─────────────────────────────────────────────────────────── */
+.library-grid .library-tile[data-kind='games'] { padding: 0; align-items: stretch; text-align: left; border-radius: 12px; }
+.library-grid .library-tile[data-kind='games']:is(:hover, .is-selected) { background: none; }
+.library-tile[data-kind='games'] .library-tile-head { align-items: stretch; gap: 10px; }
+.library-cover {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3; border-radius: 11px; overflow: hidden; background: var(--ex-bg-surface);
+  box-shadow: var(--ex-shadow-sm);
+  transition: box-shadow var(--ex-dur-fast) var(--ex-ease);
+}
+/* A stable fallback for covers, banners and thumbnails. */
+.title-poster {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #0d0c20bb, #0d0c2040 58%, transparent),
+    radial-gradient(92% 77% at 74% 8%, var(--tone-2), transparent),
+    linear-gradient(205deg, var(--tone-1), var(--tone-0) 62%);
+}
+.title-poster::before {
+  content: attr(data-initials);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: min(51cqh, 38cqw);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.055em;
+  color: #fff6e4e8;
+}
+.title-poster:is([data-length="3"], [data-length="4"])::before { font-size: min(42cqh, 29cqw); }
+.title-poster:has(img)::before, .library-tile-icon-wrap:has(.app-pe-icon) .title-poster::before { content: none; }
+.library-cover-art > img { position: absolute; }
+.library-cover-art .art-light { opacity: 0.75; }
+.library-cover-art .art-picture { object-position: 60% 50%; }
+/* Blend only the sides of a tall cover. Titles often touch the top or bottom. */
+.library-cover-art:has(.is-portrait) .art-light { inset: 0; width: 100%; height: 100%; opacity: 1; }
+.library-cover-art .art-picture.is-portrait {
+  inset: 0 auto 0 50%; width: auto; translate: -50% 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+/* A square or wide one is shown whole; its upper and lower edges run out into its own colours. */
+.library-cover-art .art-picture.is-whole {
+  inset: 50% 0 auto; height: auto; translate: 0 -50%;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+/* An edge of light, a little stronger under the pointer. */
+.library-cover::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 246, 229, 0.2), transparent 42%); opacity: 0;
+  transition: opacity var(--ex-dur) var(--ex-ease);
+}
+.library-cover::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px var(--ex-hairline-strong); }
+/* The one that is open stays as it was under the pointer. */
+.library-tile.is-selected .tile-more-btn { opacity: 1; }
+.library-tile:is(:hover, :focus-within, :focus-visible, .is-selected) .library-cover { box-shadow: var(--ex-shadow-md); }
+.library-tile:is(:hover, :focus-within) .library-cover::after { opacity: 1; }
+.library-tile:focus-visible .library-cover, .library-tile.is-selected .library-cover { outline: 2px solid var(--ex-text-primary); outline-offset: 3px; }
+/* The icon stands on the card until its picture is there. */
+.library-cover .library-tile-icon { position: relative; background: transparent; border-color: transparent; box-shadow: none; color: #fff6e5; font-size: 32px; }
+.library-cover:has(.art-picture) .library-tile-icon { visibility: hidden; }
+.library-tile:hover .library-cover .library-tile-icon { box-shadow: none; }
+.library-grid .library-cover .dock-running-dot { z-index: 1; left: 10px; bottom: 10px; width: 9px; height: 9px; margin: 0; background: #46c48d; box-shadow: 0 0 0 3px rgba(19, 18, 41, 0.72); }
+.library-tile[data-kind='games'] .library-tile-name { padding: 0; font-weight: 600; }
+/* On a picture its buttons need ground of their own. */
+.library-tile[data-kind='games'] :is(.tile-more-btn, .library-tile-foot button) { background: rgba(19, 18, 41, 0.78) !important; color: #fff6e5 !important; }
+.library-tile[data-kind='games'] :is(.tile-more-btn, .library-tile-foot button):is(:hover, :focus-visible) { background: #131229 !important; }
+
+/* Launchers and apps keep their icons; among cards they take a card's height. */
+.library-grid.is-mixed .library-tile:not([data-kind='games']) { padding: 0; }
+.library-grid.is-mixed .library-tile:not([data-kind='games']) .library-tile-icon-wrap { width: 100%; aspect-ratio: 2 / 3; border-radius: 11px; background: var(--ex-hairline); }
+.library-grid.is-mixed .dock-running-dot { bottom: 10px; }
+
+/* ── The head of an app's sheet ─────────────────────────────────────────── */
+.app-detail-header.has-wall { position: relative; isolation: isolate; box-sizing: border-box; padding: 20px 56px 18px 22px; }
+.app-detail-header:has(> .art-wall[data-look='picture']) {
+  --text: #fff6e5; --body: rgba(255, 246, 229, 0.84); --muted: rgba(255, 246, 229, 0.84); --subtle: rgba(255, 246, 229, 0.76);
+  --ex-text-primary: #fff6e5; --ex-text-secondary: rgba(255, 246, 229, 0.84); --ex-text-muted: rgba(255, 246, 229, 0.76); --text-secondary: rgba(255, 246, 229, 0.84); --text-tertiary: rgba(255, 246, 229, 0.76);
+  --ex-btn-fill: rgba(255, 246, 229, 0.12); --ex-btn-fill-hover: rgba(255, 246, 229, 0.2);
+  color: #fff6e5; border-bottom-color: transparent;
+}
+/* A low window keeps room for what the sheet says. */
+.app-detail-header:has(> .art-wall[data-tall]) { min-height: clamp(150px, 27vh, 260px); align-items: flex-end; }
+.app-detail-header:has(.art-layer:not([data-shape='fill'])) > :nth-child(3) { max-width: 56%; }
+.app-detail-header:has(> .art-wall[data-look='picture']) .app-detail-name { text-shadow: 0 1px 10px rgba(8, 7, 20, 0.45); }
+.app-detail-header.has-wall .app-detail-name { font-size: var(--ex-fs-2xl); font-weight: 720; }
+/* An app without an icon has a sign on a plate of its own. */
+.app-detail-header:has(> .art-wall[data-look='picture']) .app-detail-icon:not(:has(.app-pe-icon)) { background: rgba(19, 18, 41, 0.62); border-color: rgba(255, 246, 229, 0.16); color: #fff6e5; }
+.app-detail-header.has-wall .app-pe-icon { width: 100%; height: 100%; }
+.library-detail:has(.art-wall[data-look='picture']) .library-detail-close :is(.icon-btn,.panel-close) { background: rgba(19, 18, 41, 0.62) !important; color: #fff6e5 !important; }
+.app-detail-header:has(> .is-movable) { cursor: grab; touch-action: none; user-select: none; }
+.app-detail-header:has(> .is-movable):active { cursor: grabbing; }
+
+/* A wide window has room for a wider sheet. */
+.library-detail { width: min(clamp(720px, 46vw, 860px), calc(100% - 48px)); }
+/* The whole page steps back behind it, not the shelf alone. */
+.library-page { position: relative; }
+/* The sheet has the page's room, whatever stands above the shelf. */
+.library-split { position: static; }
+.library-backdrop {
+  position: fixed; z-index: 19; inset: 0; touch-action: none;
+  background: rgba(15, 13, 36, 0.2);
+}
+.library-split > .library-detail { box-shadow: var(--ex-shadow-lg); }
+
+/* An icon that is small stays near its own size, in the middle of its place. */
+.library-tile-icon:has(.app-pe-icon), .app-detail-icon:has(.app-pe-icon) { display: grid; place-items: center; }
+.app-pe-icon { max-width: min(100%, var(--own-size, 100%)); max-height: min(100%, var(--own-size, 100%)); }
+
+/* ── The background's own settings ──────────────────────────────────────── */
+.background-panel [hidden] { display: none; }
+.background-panel .game-settings-row { min-height: 28px; }
+.background-panel .cp-slider { display: flex; }
+.background-panel .cp-slider input { flex: 1; width: auto; }
+.background-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Dropped here it is a picture, not a program to add. */
+body:has(.library-detail .background-panel) .file-drop-overlay { display: none; }
+
+@media (max-width: 1100px) {
+  .library-split > .library-grid { margin: 0; padding-inline: var(--ex-page-x-compact); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-arriving { animation: none; }
+  .library-cover, .library-cover::after { transition: none; }
+}
+
+/* An editor on a picture needs its own surface, independent of the artwork. */
+.app-detail-header.has-wall .inline-name-form {
+  padding: 10px;
+  margin: -10px;
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  --text: var(--ex-editor-text);
+  --ex-text-primary: var(--text);
+  --ex-text-secondary: var(--ex-editor-muted);
+  --muted: var(--ex-editor-muted);
+  --ex-btn-fill: var(--surface-alt);
+}
+.library-detail { --ex-editor-text: var(--text); --ex-editor-muted: var(--muted); }
+.app-detail-header.has-wall .inline-name-form input {
+  background: var(--surface-alt);
+  color: var(--text);
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
+  font-size: 14px;
+}

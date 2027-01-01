@@ -1,0 +1,139 @@
+[
+  {
+    "downloadPage": "https://www.kr.playblackdesert.com/ko-kr/Data/Down",
+    "id": "black-desert-kr",
+    "installer": {
+      "filename": "BlackDesert_Installer_KR.exe"
+    },
+    "locale": "ko_KR.UTF-8",
+    "name": "검은사막 한국",
+    "publisher": "Pearl Abyss",
+    "setup": "space"
+  },
+  {
+    "downloadPage": "https://www.ea.com/ea-app",
+    "id": "ea-app",
+    "installer": {
+      "filename": "EAappInstaller.exe"
+    },
+    "name": "EA app",
+    "publisher": "Electronic Arts",
+    "setup": "ea"
+  },
+  {
+    "downloadPage": "https://www.gog.com/galaxy",
+    "id": "gog-galaxy",
+    "installer": {
+      "filename": "GOG_Galaxy_Setup.exe"
+    },
+    "name": "GOG GALAXY",
+    "publisher": "GOG",
+    "setup": "gog"
+  },
+  {
+    "downloadPage": "https://hoyoplay.hoyoverse.com/",
+    "id": "hoyoplay",
+    "installer": {
+      "filename": "HoYoPlaySetup.exe"
+    },
+    "name": "HoYoPlay",
+    "publisher": "HoYoverse",
+    "setup": "hoyo"
+  },
+  {
+    "appVcruntimePrograms": [
+      "NexonPlug.exe"
+    ],
+    "detect": {
+      "code": {
+        "uninstallArgument": "-game:"
+      },
+      "exe": "Executable",
+      "folder": "RootPath",
+      "hive": "system",
+      "id": "nexon-{code}",
+      "key": "Software\\Wow6432Node\\Nexon",
+      "launch": "openLauncher",
+      "launcherExe": "NexonPlug.exe",
+      "store": "nexon",
+      "storeAppId": true
+    },
+    "downloadPage": "https://platform.nexon.com/nexonplug/html/pop_plug_agreement.html",
+    "id": "nexon-plug",
+    "installer": {
+      "filename": "NexonPlug.exe"
+    },
+    "locale": "ko_KR.UTF-8",
+    "name": "Nexon Plug",
+    "publisher": "NEXON",
+    "setup": "nexon",
+    "startsFromWebsite": true
+  },
+  {
+    "downloadPage": "https://purple.plaync.com/download",
+    "finishAction": false,
+    "id": "purple",
+    "installer": {
+      "filename": "PURPLE_Installer.exe"
+    },
+    "name": "PURPLE",
+    "publisher": "NCSOFT",
+    "setup": "purple"
+  },
+  {
+    "downloadLabel": "League of Legends installer",
+    "downloadPage": "https://www.leagueoflegends.com/download/",
+    "id": "riot-client",
+    "installer": {
+      "filename": "Install-League-of-Legends.exe"
+    },
+    "name": "Riot Client",
+    "publisher": "Riot Games"
+  },
+  {
+    "downloadPage": "https://support.rockstargames.com/articles/4extB4aITvMKdDEZzsFAwE/rockstar-games-launcher-download",
+    "id": "rockstar",
+    "installer": {
+      "filename": "Rockstar-Games-Launcher.exe"
+    },
+    "name": "Rockstar Games Launcher",
+    "publisher": "Rockstar Games",
+    "setup": "rockstar"
+  },
+  {
+    "detect": {
+      "code": "key",
+      "exe": "ExeName",
+      "exeInFolder": true,
+      "folder": "GamePath",
+      "hive": "user",
+      "id": "stove-sgup-{codeLower}",
+      "key": "Software\\SGUP\\apps",
+      "label": "GameTitle",
+      "launch": {
+        "uri": "sgup://run/{code}"
+      },
+      "launcherExe": "STOVE.exe",
+      "store": "stove"
+    },
+    "downloadPage": "https://store.onstove.com/download",
+    "finish": "webview",
+    "id": "stove",
+    "installer": {
+      "filename": "STOVESetup.exe"
+    },
+    "name": "STOVE",
+    "publisher": "Smilegate",
+    "setup": "stove"
+  },
+  {
+    "downloadPage": "https://www.ubisoft.com/en-us/ubisoft-connect",
+    "id": "ubisoft-connect",
+    "installer": {
+      "filename": "UbisoftConnectInstaller.exe"
+    },
+    "name": "Ubisoft Connect",
+    "publisher": "Ubisoft",
+    "setup": "ubi"
+  }
+]

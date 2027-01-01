@@ -1,0 +1,48 @@
+.display-overview {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block: 8px 12px;
+  gap: 5px;
+}
+.display-overview button {
+  display: flex;
+  flex: 1 1 150px;
+  min-width: 0;
+  height: auto;
+  white-space: normal;
+  line-height: 1.4;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 9px 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.display-overview:is(:lang(ko), :lang(zh)) button { flex-basis: 92px; }
+.display-overview button > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.display-overview button:hover, .display-overview button:focus-visible { border-color: var(--ex-primary); }
+.display-overview strong { font-size: 13px; }
+.display-overview small, .registration-qualifier { color: var(--text-secondary, var(--text)); font-size: 11px; }
+.display-overview small { margin-top: auto; opacity: .8; }
+.registration-qualifier { min-width: 0; overflow-wrap: anywhere; }
+
+.display-overview .overview-scope {
+  flex: 1 0 100%;
+  order: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ex-text-secondary);
+  font-size: 11px;
+}
+.display-overview .overview-scope::before { content: '◇ '; }
+.display-overview button[data-edit-scope="environment"] > span::after { content: ' ◇'; color: var(--muted); }
+.display-overview:has([data-edit-scope="environment"]:is(:hover, :focus-visible)) .overview-scope {
+  color: var(--ex-primary);
+}

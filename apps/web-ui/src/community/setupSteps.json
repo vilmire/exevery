@@ -1,0 +1,135 @@
+{
+  "callbacks": {
+    "result": "on.install_failed(function(event)\n    if event.reason == \"insufficient_disk_space\" then\n        notify(\"Free up space on the installation drive, then try again.\")\n    else\n        notify(\"Check the installation error before retrying.\")\n    end\nend)\non.install_cancelled(function(event)\n    notify(\"Installation cancelled.\")\nend)",
+    "check": "on.install_check(function(event)\n    if event.readyToFinish then\n        install.request_finish()\n    end\nend)",
+    "download": "on.download_completed(function(event)\n    if event.bytes and event.bytes > 0 then\n        notify(\"Installer downloaded.\")\n    end\nend)",
+    "workflow": "install.workflow([[\nlocal result = install.main()\nif result.ok then\n    install.complete()\nend\n]])"
+  },
+  "steps": {
+    "installer": {
+      "guidance": "on.installer_window(function() notify(\"Follow the installer. Review any terms yourself, then choose the install location.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check"
+      ]
+    },
+    "folder": {
+      "guidance": "",
+      "callbacks": [
+        "result",
+        "workflow"
+      ]
+    },
+    "battlenet": {
+      "guidance": "on.installer_window(function() notify(\"Leave the installer open. Setup continues automatically after the update.\", false) end)\non.installed(function() notify(\"Setup finished. You can open the launcher from your library.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ],
+      "openAfterSetup": true
+    },
+    "epic-games": {
+      "guidance": "on.installer_window(function() notify(\"Installing automatically. Keep this window open.\", false) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "steam": {
+      "guidance": "on.installer_window(function() notify(\"Installing automatically. Keep this window open.\", false) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "black-desert-kr": {
+      "guidance": "on.installer_window(function() notify(\"Choose a drive with space for the full game. The launcher may start patching right away.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "ea-app": {
+      "guidance": "on.installer_window(function() notify(\"Review the EA User Agreement. If you agree, press the start button to install the EA app.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "gog-galaxy": {
+      "guidance": "on.installer_window(function() notify(\"Uncheck Launch GOG GALAXY before Finish. Approve the local address on first launch.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "hoyoplay": {
+      "guidance": "on.installer_window(function() notify(\"If you agree, check both boxes. Click Quick Installation once. When done, close setup.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "nexon-plug": {
+      "guidance": "on.installer_window(function() notify(\"Review the NEXON Game Manager terms. If you agree, select Agree. Confirm once setup ends.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "purple": {
+      "guidance": "on.installer_window(function() notify(\"Choose Install. Wait for PURPLE to update, then close the login window before registering.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", false) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "riot-client": null,
+    "rockstar": {
+      "guidance": "on.installer_window(function() notify(\"On Finished, clear Run Rockstar Games Launcher on close. Select Close to continue.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "stove": {
+      "guidance": "on.installer_window(function() notify(\"Pick a language, review the STOVE agreement and choose Next if you agree. Wait for updates.\", true) end)\non.install_ready(function() notify(\"If STOVE requests WebView2, select Install Now. Wait for it to finish, then reopen STOVE.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    },
+    "ubisoft-connect": {
+      "guidance": "on.installer_window(function() notify(\"Review the license. After installing, clear Run Ubisoft Connect and choose Finish.\", true) end)\non.install_ready(function() notify(\"Keep updates running. Close setup only when installation and updates are complete.\", true) end)\non.installed(function() notify(\"Setup closed. Check the app before launch.\", false) end)\non.launcher_first_run(function() notify(\"Wait for updates to finish. Sign in yourself when the login screen appears.\", false) end)",
+      "callbacks": [
+        "result",
+        "workflow",
+        "check",
+        "download"
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>Exevery Community</string>
+  <key>CFBundleDisplayName</key>
+  <string>Exevery Community</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.exevery.community</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.0.0</string>
+  <key>CFBundleExecutable</key>
+  <string>ExeveryCommunity</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>26.4</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Exevery Community lets the Windows apps and games you run reach devices on your local network, for example for LAN play.</string>
+  <key>NSRemovableVolumesUsageDescription</key>
+  <string>Exevery Community accesses external drives (/Volumes) to mount Windows drive letters (E:, F:) and run games installed on external storage without copying them to your internal disk.</string>
+  <key>UTExportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>com.exevery.recipe</string>
+      <key>UTTypeDescription</key><string>Exevery Recipe</string>
+      <key>UTTypeConformsTo</key><array><string>public.utf8-plain-text</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key><array><string>evrcp</string></array>
+      </dict>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Exevery Recipe</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Owner</string>
+      <key>LSItemContentTypes</key><array><string>com.exevery.recipe</string></array>
+      <key>CFBundleTypeExtensions</key><array><string>evrcp</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Windows Executable</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Default</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>exe</string>
+        <string>EXE</string>
+        <string>msi</string>
+        <string>MSI</string>
+      </array>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.microsoft.windows-executable</string>
+        <string>com.microsoft.msi-installer</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -1,0 +1,7 @@
+<svg viewBox="0 0 1024 1024" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Exevery Community</title>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#4C5B69"/>
+  <rect x="262" y="292" width="500" height="440" rx="56" stroke="#fff" stroke-width="40"/>
+  <path d="M262 396H762" stroke="#fff" stroke-width="40"/>
+  <path d="M446 478L612 566L446 654Z" fill="#fff"/>
+</svg>

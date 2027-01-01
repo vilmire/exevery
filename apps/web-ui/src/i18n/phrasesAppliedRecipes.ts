@@ -1,0 +1,198 @@
+import { PHRASES_RECIPE_LAYERS } from './phrasesRecipeLayers';
+import type { PhraseEntry } from './types';
+
+export const PHRASES_APPLIED_RECIPES: Record<string, PhraseEntry> = {
+  ...PHRASES_RECIPE_LAYERS,
+  "Applied recipes": {
+    "en": "Applied recipes",
+    "ko": "적용한 레시피",
+    "ja": "適用したレシピ",
+    "zh-Hans": "已应用的配方",
+    "zh-Hant": "已套用的配方",
+    "de": "Angewendete Rezepte",
+    "fr": "Recettes appliquées",
+    "es": "Recetas aplicadas",
+    "pt-BR": "Receitas aplicadas",
+    "ru": "Применённые рецепты"
+  },
+  "Review removal": {
+    "en": "Review removal",
+    "ko": "해제 전 확인",
+    "ja": "解除内容を確認",
+    "zh-Hans": "检查移除内容",
+    "zh-Hant": "檢查移除內容",
+    "de": "Entfernung prüfen",
+    "fr": "Vérifier le retrait",
+    "es": "Revisar eliminación",
+    "pt-BR": "Revisar remoção",
+    "ru": "Проверить снятие"
+  },
+  "Later settings and manual edits are preserved.": {
+    "en": "Later settings and manual edits are preserved.",
+    "ko": "나중에 적용한 설정과 직접 수정한 값은 유지됩니다.",
+    "ja": "後の設定と手動の変更は保持されます。",
+    "zh-Hans": "保留后续设置和手动更改。",
+    "zh-Hant": "保留後續設定和手動變更。",
+    "de": "Spätere Einstellungen und manuelle Änderungen bleiben erhalten.",
+    "fr": "Les réglages ultérieurs et les modifications manuelles sont conservés.",
+    "es": "Se conservan los ajustes posteriores y los cambios manuales.",
+    "pt-BR": "Os ajustes posteriores e as alterações manuais são mantidos.",
+    "ru": "Поздние настройки и ручные изменения сохраняются."
+  },
+  "No applied recipes.": {
+    "en": "No applied recipes.",
+    "ko": "적용한 레시피가 없습니다.",
+    "ja": "適用したレシピはありません。",
+    "zh-Hans": "没有已应用的配方。",
+    "zh-Hant": "沒有已套用的配方。",
+    "de": "Keine Rezepte angewendet.",
+    "fr": "Aucune recette appliquée.",
+    "es": "No hay recetas aplicadas.",
+    "pt-BR": "Nenhuma receita aplicada.",
+    "ru": "Применённых рецептов нет."
+  },
+  "Only this program changes. Review applied recipes to remove one.": {
+    "en": "Only this program changes. Review applied recipes to remove one.",
+    "ko": "이 프로그램에만 적용됩니다. 적용한 레시피 목록에서 개별 해제할 수 있습니다.",
+    "ja": "このプログラムのみが対象です。適用済みの一覧から個別に解除できます。",
+    "zh-Hans": "仅影响此程序。可在已应用的配方中单独移除。",
+    "zh-Hant": "僅影響此程式。可在已套用的配方中個別移除。",
+    "de": "Nur dieses Programm ändert sich. Rezepte einzeln in der Liste entfernen.",
+    "fr": "Seul ce programme change. Retirez une recette depuis la liste des recettes appliquées.",
+    "es": "Solo cambia este programa. Puedes quitar recetas en la lista de aplicadas.",
+    "pt-BR": "Apenas este programa muda. Remova receitas na lista de aplicadas.",
+    "ru": "Изменится только эта программа. Отменить рецепт можно в списке применённых."
+  },
+  "Only the history entry will be removed.": {
+    "en": "Only the history entry will be removed.",
+    "ko": "현재 설정은 그대로 두고 적용 기록만 지웁니다.",
+    "ja": "現在の設定を保持し、履歴のみ削除します。",
+    "zh-Hans": "仅删除历史记录，保留当前设置。",
+    "zh-Hant": "僅刪除歷史記錄，保留目前設定。",
+    "de": "Nur der Verlaufseintrag wird entfernt.",
+    "fr": "Seule l’entrée de l’historique sera supprimée.",
+    "es": "Solo se quitará la entrada del historial.",
+    "pt-BR": "Só a entrada do histórico será removida.",
+    "ru": "Удалится только запись в истории."
+  },
+  "Close the Windows environment and try again.": {
+    "en": "Close the Windows environment and try again.",
+    "ko": "Windows 환경을 종료한 다음 다시 시도하세요.",
+    "ja": "Windows 環境を終了して再試行してください。",
+    "zh-Hans": "关闭 Windows 环境后重试。",
+    "zh-Hant": "關閉 Windows 環境後重試。",
+    "de": "Windows-Umgebung schließen und erneut versuchen.",
+    "fr": "Fermez l’environnement Windows et réessayez.",
+    "es": "Cierra el entorno de Windows y vuelve a intentarlo.",
+    "pt-BR": "Feche o ambiente Windows e tente novamente.",
+    "ru": "Закройте среду Windows и повторите попытку."
+  },
+  "Use a separate program folder and a unique executable name.": {
+    "en": "Use a separate program folder and a unique executable name.",
+    "ko": "전용 폴더와 이름이 겹치지 않는 실행 파일이 필요합니다.",
+    "ja": "専用フォルダと重複しない実行ファイル名が必要です。",
+    "zh-Hans": "需要独立文件夹和唯一的可执行文件名。",
+    "zh-Hant": "需要獨立資料夾和唯一的執行檔名稱。",
+    "de": "Eigener Ordner und eindeutiger Programmname erforderlich.",
+    "fr": "Un dossier dédié et un nom d’exécutable unique sont requis.",
+    "es": "Se necesitan una carpeta propia y un ejecutable con nombre único.",
+    "pt-BR": "É preciso uma pasta própria e um executável com nome exclusivo.",
+    "ru": "Нужны отдельная папка и уникальное имя исполняемого файла."
+  },
+  "Check the runtime library cache or exclude this component.": {
+    "en": "Check the runtime library cache or exclude this component.",
+    "ko": "런타임 라이브러리 캐시를 확인하거나 이 구성 요소를 제외하세요.",
+    "ja": "ランタイムのキャッシュを確認するか、この項目を除外してください。",
+    "zh-Hans": "检查运行库缓存或排除此组件。",
+    "zh-Hant": "檢查執行階段快取或排除此元件。",
+    "de": "Laufzeitcache prüfen oder Komponente abwählen.",
+    "fr": "Vérifiez le cache des bibliothèques ou excluez ce composant.",
+    "es": "Revisa la caché de bibliotecas o excluye este componente.",
+    "pt-BR": "Confira o cache das bibliotecas ou exclua este componente.",
+    "ru": "Проверьте кеш библиотек или исключите компонент."
+  },
+  "Check the INI file and setting, or exclude that option.": {
+    "en": "Check the INI file and setting, or exclude that option.",
+    "ko": "INI 파일과 설정 항목을 확인하거나 해당 옵션을 제외하세요.",
+    "ja": "INI ファイルと設定を確認するか、項目を除外してください。",
+    "zh-Hans": "检查 INI 文件及设置，或排除此项。",
+    "zh-Hant": "檢查 INI 檔案及設定，或排除此項。",
+    "de": "INI-Datei und Einstellung prüfen oder Option abwählen.",
+    "fr": "Vérifiez le fichier INI et le réglage ou excluez cette option.",
+    "es": "Revisa el archivo INI y el ajuste o excluye la opción.",
+    "pt-BR": "Confira o arquivo INI e o ajuste ou exclua a opção.",
+    "ru": "Проверьте INI-файл и параметр или исключите его."
+  },
+  "Check access to the program files and registry.": {
+    "en": "Check access to the program files and registry.",
+    "ko": "프로그램 파일과 레지스트리에 접근할 수 있는지 확인하세요.",
+    "ja": "プログラムのファイルとレジストリへのアクセスを確認してください。",
+    "zh-Hans": "检查程序文件和注册表访问权限。",
+    "zh-Hant": "檢查程式檔案和登錄存取權。",
+    "de": "Zugriff auf Programmdateien und Registrierung prüfen.",
+    "fr": "Vérifiez l’accès aux fichiers et au registre.",
+    "es": "Comprueba el acceso a los archivos y al registro.",
+    "pt-BR": "Verifique o acesso aos arquivos e ao registro.",
+    "ru": "Проверьте доступ к файлам программы и реестру."
+  },
+  "Review the current frame limit, window mode and launch arguments.": {
+    "en": "Review the current frame limit, window mode and launch arguments.",
+    "ko": "현재 프레임 제한, 창 모드와 실행 인수 사이의 충돌을 확인하세요.",
+    "ja": "フレーム制限、画面モードと起動引数の競合を確認してください。",
+    "zh-Hans": "检查帧率上限、窗口模式和启动参数是否冲突。",
+    "zh-Hant": "檢查幀率上限、視窗模式和啟動參數是否衝突。",
+    "de": "Bildratenlimit, Fenstermodus und Startargumente auf Konflikte prüfen.",
+    "fr": "Vérifiez la limite d’images, le mode fenêtre et les arguments de lancement.",
+    "es": "Revisa el límite de FPS, el modo de ventana y los argumentos de inicio.",
+    "pt-BR": "Confira o limite de FPS, o modo de janela e os argumentos de início.",
+    "ru": "Проверьте лимит кадров, оконный режим и параметры запуска."
+  },
+  "This launcher controls the arguments. Exclude them to continue.": {
+    "en": "This launcher controls the arguments. Exclude them to continue.",
+    "ko": "런처가 실행 인수를 관리합니다. 실행 인수를 제외하고 진행하세요.",
+    "ja": "起動引数はランチャーが管理します。引数を除外してください。",
+    "zh-Hans": "启动器控制启动参数，请排除这些参数。",
+    "zh-Hant": "啟動器控制啟動參數，請排除這些參數。",
+    "de": "Startargumente werden vom Launcher verwaltet. Bitte abwählen.",
+    "fr": "Le lanceur contrôle les arguments. Excluez-les pour continuer.",
+    "es": "El lanzador gestiona los argumentos. Exclúyelos para continuar.",
+    "pt-BR": "O inicializador controla os argumentos. Exclua-os para continuar.",
+    "ru": "Аргументами управляет лаунчер. Исключите их для продолжения."
+  },
+  "Enable the game profile first.": {
+    "en": "Enable the game profile first.",
+    "ko": "먼저 게임 프로필을 켜세요.",
+    "ja": "先にゲームプロファイルを有効にしてください。",
+    "zh-Hans": "请先启用游戏配置。",
+    "zh-Hant": "請先啟用遊戲設定檔。",
+    "de": "Zuerst das Spielprofil aktivieren.",
+    "fr": "Activez d’abord le profil du jeu.",
+    "es": "Activa primero el perfil del juego.",
+    "pt-BR": "Ative primeiro o perfil do jogo.",
+    "ru": "Сначала включите игровой профиль."
+  },
+  "No matching recipe to undo.": {
+    "en": "No matching recipe to undo.",
+    "ko": "되돌릴 레시피가 없습니다.",
+    "ja": "元に戻せるレシピはありません。",
+    "zh-Hans": "没有可撤销的配方。",
+    "zh-Hant": "沒有可還原的配方。",
+    "de": "Kein passendes Rezept zum Rückgängigmachen.",
+    "fr": "Aucune recette à annuler.",
+    "es": "No hay recetas que deshacer.",
+    "pt-BR": "Não há receitas para desfazer.",
+    "ru": "Нет рецепта для отмены."
+  },
+  "Remove an applied recipe before adding another.": {
+    "en": "Remove an applied recipe before adding another.",
+    "ko": "적용한 레시피를 하나 해제한 뒤 추가하세요.",
+    "ja": "適用したレシピを一つ解除してから追加してください。",
+    "zh-Hans": "请先移除一个已应用的配方。",
+    "zh-Hant": "請先移除一個已套用的配方。",
+    "de": "Vor dem Hinzufügen ein Rezept entfernen.",
+    "fr": "Retirez une recette avant d’en ajouter une autre.",
+    "es": "Quita una receta antes de añadir otra.",
+    "pt-BR": "Remova uma receita antes de adicionar outra.",
+    "ru": "Сначала отмените один из применённых рецептов."
+  }
+};

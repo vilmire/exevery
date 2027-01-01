@@ -1,0 +1,465 @@
+/* Settings and Windows environments share a two-pane workspace. */
+:is(.system-page, .containers-page) > .page-header,
+.system-page .page-body.system-body,
+.containers-page .containers-layout {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--chrome-inset);
+}
+
+:is(.system-page, .containers-page) > .page-header {
+  position: relative;
+  z-index: 3;
+  height: auto;
+  padding-block: 30px 22px;
+  border: 0;
+  clip: auto;
+  overflow: visible;
+  white-space: normal;
+  flex-wrap: wrap;
+  min-height: 92px;
+}
+
+:is(.system-page, .containers-page) > .page-header .page-title {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  white-space: normal;
+  clip: auto;
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.system-page .page-body.system-body,
+.containers-page .containers-layout {
+  grid-template-columns: minmax(210px, 26%) minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 1px 32px;
+  overscroll-behavior: contain;
+}
+
+:is(.settings-layout, .containers-layout) > :is(.settings-categories, .settings-panel, .containers-list-col, .containers-detail-col) {
+  min-width: 0;
+  padding: 26px 28px;
+  border-radius: 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--ex-shadow-xs);
+  overflow-wrap: anywhere;
+}
+
+:is(.settings-layout, .containers-layout) > :is(.settings-categories, .containers-list-col) {
+  position: sticky;
+  top: 0;
+  padding: 10px;
+  max-height: max(180px, calc(100dvh - 240px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 3px;
+}
+
+.settings-layout .settings-category,
+.containers-page .containers-list-col .container-list-card {
+  align-items: center;
+  border-radius: 10px;
+  gap: 11px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  font-size: var(--ex-fs-md);
+  font-weight: 500;
+  white-space: normal;
+  flex-shrink: 0;
+}
+.settings-category svg { flex: none; color: var(--muted); }
+.settings-layout .settings-category {
+  min-height: 38px;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+}
+.settings-picker { display: none; }
+.settings-subpages > div:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.settings-subpages .settings-category {
+  width: auto;
+  min-height: 32px;
+  font-size: var(--ex-fs-base);
+  gap: 6px;
+}
+.settings-subpages svg { width: 16px; height: 16px; }
+.settings-layout .settings-category:hover,
+.containers-page .containers-list-col .container-list-card:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: transparent;
+}
+.settings-layout .settings-category.is-active,
+.containers-page .containers-list-col .container-list-card.is-selected,
+.containers-page .containers-list-col .container-list-card.is-selected:hover:not(:disabled) {
+  background: var(--ex-accent-soft);
+  color: var(--ex-accent);
+  font-weight: 650;
+  border-color: transparent;
+  box-shadow: none;
+}
+.settings-category.is-active svg { color: inherit; }
+.settings-panel .settings-group .settings-group-title, .container-detail-title-row .app-detail-name, .environment-settings-heading h2 {
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 680;
+  letter-spacing: var(--ex-tracking-tight);
+  margin: 0;
+}
+
+.system-page .page-header .settings-finder,
+.containers-page .page-header [data-testid="drive-new"] {
+  min-height: 40px;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: var(--ex-shadow-xs);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--ex-fs-md);
+}
+.system-page .page-header .settings-finder:hover,
+.containers-page .page-header [data-testid="drive-new"]:hover { background: var(--surface-alt); }
+
+/* A labeled control stays in its own row on narrow windows. */
+.settings-panel .settings-group { gap: 22px; }
+.settings-panel .system-section-head {
+  border: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.settings-panel .system-section-title, .containers-page .containers-detail-col .section-label {
+  color: var(--text);
+  font-size: var(--ex-fs-lg);
+  font-weight: 650;
+  margin: 0;
+}
+.settings-panel .system-section-sub {
+  display: block;
+  color: var(--muted);
+  font-size: var(--ex-fs-sm);
+  flex-basis: 100%;
+  line-height: 1.5;
+}
+.settings-panel :is(.preferences-section, .language-section),
+.settings-panel .system-section > :is(.storage-split, .share-dir-card, .advanced-disclosure),
+.containers-page .containers-detail-col :is(.container-settings-grid, .container-games-list, .container-drives-list, .advanced-disclosure) {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+.settings-panel .preferences-section { gap: 0; }
+.settings-panel .language-section {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.settings-panel .language-section + .preferences-section {
+  margin-top: -23px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.settings-panel .preference-row + .preference-row { border-top: 1px solid var(--border); }
+.settings-panel .preference-row, .settings-panel .language-section {
+  min-height: 62px;
+  padding: 14px 16px;
+  display: flex;
+  flex-flow: row wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--ex-fs-md);
+  font-weight: 550;
+}
+.settings-panel .language-section .system-section-head { flex: 1 1 180px; }
+.settings-panel .language-section .system-section-title { font-size: var(--ex-fs-md); }
+.settings-panel .language-picker-select { min-width: 0; }
+.settings-panel :is(.storage-split, .storage-row, .system-section, select),
+.containers-page :is(.container-settings-grid, .container-section, .info-val, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.settings-panel :is(.storage-row, .storage-row-end) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.settings-panel .storage-row-main { flex: 1 1 190px; }
+.containers-page .containers-detail-col :is(.info-val, .container-toggle-label > span) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.containers-page .container-advanced .container-advanced-ids {
+  position: static;
+  margin: 0;
+  width: auto;
+  height: auto;
+  clip: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--ex-fs-sm);
+}
+.settings-panel .storage-line-label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.settings-panel .storage-line:has(.storage-line-label > input[type="checkbox"]):has(> .storage-line-value) {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.settings-panel .storage-line:has(> .storage-line-value) .storage-line-label:has(> input[type="checkbox"]) {
+  flex: 1 1 12em;
+  width: auto;
+}
+.settings-panel .storage-line:has(.storage-line-label > input[type="checkbox"]) > .storage-line-value {
+  margin-left: auto;
+  word-break: keep-all;
+}
+
+/* Windows environment list, summary and app registrations. */
+.containers-page .containers-cards-stack { gap: 4px; }
+.containers-page .containers-list-col .container-list-card {
+  min-height: 66px;
+  align-items: stretch;
+  justify-content: center;
+  padding: 10px;
+  border: 0;
+}
+.containers-page .container-list-card-name { color: inherit; font-size: var(--ex-fs-md); }
+.containers-page .container-card-icon, .container-game-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+.container-game-icon :is(img, svg) { width: 100%; height: 100%; object-fit: contain; }
+.containers-page .app-detail-icon { width: 52px; height: 52px; border-radius: 14px; }
+.container-meta-line {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: var(--ex-fs-sm);
+}
+.container-meta-line:has(> *) { margin-top: 3px; }
+.container-meta-line .drive-size { font-size: inherit; margin: 0; opacity: 1; }
+.container-meta-line .badge-running {
+  border: 0;
+  background: none;
+  padding: 0;
+  gap: 5px;
+}
+.container-meta-line .badge-running::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.container-areas {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
+  gap: 3px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border-radius: 11px;
+}
+.container-areas button {
+  border: 0;
+  background: none;
+  font-size: var(--ex-fs-base);
+  color: var(--muted);
+  padding: 7px 14px;
+  border-radius: 8px;
+  white-space: normal;
+}
+.container-areas button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--ex-shadow-xs);
+}
+.containers-page .container-section { gap: 12px; }
+.containers-page .container-section-head { flex-wrap: wrap; }
+.containers-page .containers-detail-col .container-game-row { min-height: 68px; }
+.container-game-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.containers-page .container-game-title { font-size: var(--ex-fs-md); }
+.containers-page .container-game-controls { min-width: 0; }
+.containers-page .drive-management { gap: 12px; }
+.containers-page .drive-management > .advanced-disclosure { margin-top: 0; }
+.containers-page .drive-buttons { flex-wrap: wrap; }
+.containers-page .page-header .drive-creator { max-width: 100%; }
+.containers-page .page-header [data-testid="drive-new"] { white-space: normal; }
+.containers-page .container-games-list:empty { display: none; }
+.containers-page .container-tools-panel { background: var(--surface); }
+.containers-page .container-locations { display: grid; min-width: 0; gap: 12px; }
+.environment-scope {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--ex-fs-base);
+  line-height: 1.5;
+}
+.environment-settings-dialog { border-radius: 21px; }
+.environment-settings-heading { flex-wrap: wrap; }
+.environment-settings-body .environment-scope { margin-bottom: 14px; }
+[data-environment-area="apps"] > :is([data-testid="container-basic-settings"], .container-advanced),
+[data-environment-area="settings"] > :is(.drive-management, [data-testid^="container-archetype-"]),
+[data-environment-area="backups"] > :is(.container-section, .container-advanced),
+[data-environment-area="backups"] .drive-management > :not([data-testid="drive-snapshots"]),
+[data-environment-area="backups"] [data-testid="drive-snapshots"] > summary,
+[data-environment-area="storage"] > :is(.drive-management, .container-section, .container-advanced) {
+  display: none;
+}
+
+@media (max-width: 840px) {
+  .system-page .page-body.system-body, .containers-page .containers-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 14px;
+  }
+  :is(.settings-layout, .containers-layout) > :is(.settings-categories, .containers-list-col) {
+    position: static;
+    padding: 6px;
+    max-height: none;
+  }
+  .settings-layout .settings-categories, .settings-subpages { display: none; }
+  .system-page .settings-picker {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+    height: 34px;
+    margin-inline-start: auto;
+  }
+  .containers-page .containers-cards-stack {
+    flex-flow: row nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .containers-page .containers-list-col .container-list-card { width: min(200px, 88%); }
+  .settings-layout .settings-panel, .containers-page .containers-detail-col { padding: 20px; }
+}
+
+@media (max-width: 600px) {
+  :is(.system-page, .containers-page) > .page-header {
+    padding-block: 14px;
+    min-height: auto;
+    gap: 10px;
+  }
+  :is(.system-page, .containers-page) > .page-header .page-title { font-size: 23px; }
+  .settings-layout .settings-panel, .containers-page .containers-detail-col { padding: 14px; }
+  .settings-panel .preference-row, .settings-panel .language-section { padding: 12px; }
+  .settings-panel .web-link-line { gap: 8px; }
+  .settings-panel .web-link-line .storage-line-value {
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .settings-panel .web-link-line .web-link-status { text-align: start; }
+  .settings-panel .system-section :is(.storage-line, .storage-volume-head, .path-picker-row),
+  .containers-page :is(.info-row, .path-picker-row, .inline-name-form) { flex-wrap: wrap; }
+  :is(.settings-panel, .containers-detail-col) .path-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  :is(.settings-panel, .containers-detail-col) .path-picker-row input { flex: 1 1 170px; }
+  :is(.settings-panel, .containers-detail-col) .btn-sm {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+  }
+  .containers-page .container-areas button { padding-inline: 8px; }
+  .containers-page .container-tools-panel { right: -10px; max-width: calc(100vw - 70px); }
+}
+
+.extra-modes .info-val, .extra-mode-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.extra-modes .info-val { justify-content: flex-end; }
+.extra-modes input.detail-inline-select { width: 150px; max-width: 100%; padding-inline: 8px; }
+.extra-mode-list:empty { display: none; }
+.extra-mode-list button { max-width: 100%; white-space: normal; }
+
+.container-game-controls .quick-menu-list {
+  width: min(270px, 65vw);
+  gap: 3px;
+}
+.container-game-controls .program-options-name {
+  padding: 6px 9px;
+  overflow-wrap: anywhere;
+}
+.container-game-controls .quick-menu-list > * { flex-shrink: 0; }
+.container-game-controls .quick-menu-list select { width: 100%; }
+.container-game-controls .quick-menu-list [data-remove-shortcut="library"] {
+  margin-top: 4px;
+  border-top: 1px solid var(--border-button);
+  border-radius: 0;
+  color: var(--ex-danger);
+}
+.add-app-split summary.btn-sm { min-width: 30px; }
+.quick-search section > strong { display: block; padding: 10px 12px 4px; font-size: 12px; }
+@media (min-height: 560px) {
+  .containers-page .container-areas { position: sticky; top: 0; z-index: 2; }
+}
+
+.pinned-environment { display: none; }
+@media (min-height: 560px) {
+  .containers-page .container-areas.is-pinned .pinned-environment {
+    display: block;
+    align-self: center;
+    max-width: 128px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    padding-inline: 6px;
+  }
+}
+.exe-prompt-dialog:has([data-exe-action], [data-installer-name]) {
+  scroll-padding-bottom: 88px;
+}
+.exe-prompt-dialog:is(.installer-dialog, :has([data-exe-action])) > .exe-prompt-footer {
+  position: sticky;
+  bottom: -22px;
+  z-index: 1;
+  margin-bottom: -22px;
+  padding-block: 10px 22px;
+  background: var(--surface);
+  border-top: 1px solid var(--ex-hairline-strong);
+}
+
+:root { --search-highlight: 0 0 0 3px var(--ex-accent); }

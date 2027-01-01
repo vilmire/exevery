@@ -1,0 +1,368 @@
+{
+  "identities": [
+    {
+      "registration": "^steam-(?:app-)?([1-9][0-9]{0,9})(?![\\s\\S])",
+      "store": "steam",
+      "uri": "^steam://(?:rungameid|run)/([1-9][0-9]{0,9})(?:[/?]|(?![\\s\\S]))"
+    },
+    {
+      "dash": true,
+      "fold": true,
+      "prefix": "epic-",
+      "store": "epic"
+    },
+    {
+      "fold": true,
+      "lowercaseKey": true,
+      "prefix": "bnet-",
+      "store": "battlenet"
+    },
+    {
+      "prefix": "gog-",
+      "store": "gog"
+    },
+    {
+      "prefix": "ea-",
+      "store": "ea"
+    }
+  ],
+  "artwork": [
+    {
+      "catalog": {
+        "cache": "Cache",
+        "channel": "webcache",
+        "fields": {
+          "cover": "DieselGameBoxTall",
+          "hero": "DieselGameBox"
+        },
+        "host": "cdn1.epicgames.com",
+        "legacyFile": "ProgramData/Epic/EpicGamesLauncher/Data/Catalog/catcache.bin",
+        "root": "AppData/Local/EpicGamesLauncher/Saved"
+      },
+      "prefix": "epic-"
+    },
+    {
+      "prefix": "hoyoplay-",
+      "web": {
+        "cache": "Cache/Cache_Data",
+        "channels": "AppData/Roaming/Cognosphere/HYP",
+        "endpoint": "/getAllGameBasicInfo",
+        "fields": {
+          "hero": "background",
+          "video": "video"
+        },
+        "id": [
+          "game",
+          "biz"
+        ],
+        "images": "backgrounds",
+        "list": "game_info_list",
+        "responses": "Service Worker/CacheStorage",
+        "root": "fedata",
+        "separator": "_",
+        "url": "url"
+      }
+    },
+    {
+      "folders": {
+        "fields": {
+          "cover": "_glx_vertical_cover",
+          "hero": "_glx_bg_"
+        },
+        "root": "ProgramData/GOG.com/Galaxy/webcache",
+        "subfolder": "gog"
+      },
+      "prefix": "gog-"
+    }
+  ],
+  "clientCache": {
+    "cache": "appcache/librarycache",
+    "clients": [
+      "Program Files (x86)/Steam",
+      "Program Files/Steam"
+    ],
+    "fields": {
+      "cover": [
+        "library_600x900_2x.jpg",
+        "library_600x900.jpg",
+        "library_capsule_2x.jpg",
+        "library_capsule.jpg"
+      ],
+      "hero": [
+        "library_hero_2x.jpg",
+        "library_hero.jpg"
+      ],
+      "logo": [
+        "logo_2x.png",
+        "logo.png"
+      ]
+    },
+    "macClient": "Library/Application Support/Steam",
+    "prefix": "steam-"
+  },
+  "shell": {
+    "background": [
+      "steamservice.exe",
+      "steamerrorreporter.exe",
+      "steamerrorreporter64.exe",
+      "epicwebhelper.exe",
+      "crashreportclient.exe",
+      "blizzarderror.exe"
+    ],
+    "bridges": [
+      "c:/windows/system32/steam.exe"
+    ],
+    "clients": [
+      {
+        "clientLaunch": true,
+        "deferred": true,
+        "folders": [
+          "Program Files (x86)/Steam/steamapps/common",
+          "Program Files (x86)/Steam"
+        ],
+        "id": "steam",
+        "paths": [
+          "Program Files (x86)/Steam/steam.exe"
+        ],
+        "prefix": "steam-",
+        "programs": [
+          "steam.exe"
+        ],
+        "registration": "steam-launcher",
+        "repair": true,
+        "scheme": "steam",
+        "store": "steam"
+      },
+      {
+        "directChoice": true,
+        "folders": [
+          "Program Files/Epic Games",
+          "Program Files (x86)/Epic Games"
+        ],
+        "id": "epic-games",
+        "prefix": "epic-",
+        "programs": [
+          "epicgameslauncher.exe"
+        ],
+        "registration": "epic-launcher",
+        "scheme": "com.epicgames.launcher",
+        "store": "epic-games"
+      },
+      {
+        "folders": [
+          "Program Files (x86)"
+        ],
+        "id": "battlenet",
+        "paths": [
+          "Program Files (x86)/Battle.net/Battle.net.exe",
+          "Program Files (x86)/Battle.net/Battle.net Launcher.exe"
+        ],
+        "prefix": "bnet-",
+        "programs": [
+          "battle.net.exe",
+          "battle.net launcher.exe"
+        ],
+        "registration": "battlenet-launcher",
+        "scheme": "battlenet",
+        "store": "battlenet"
+      },
+      {
+        "id": "ea-app",
+        "prefix": "ea-",
+        "programs": [
+          "ealauncher.exe",
+          "eadesktop.exe"
+        ],
+        "scheme": "origin2",
+        "store": "ea"
+      },
+      {
+        "id": "gog-galaxy",
+        "prefix": "gog-",
+        "programs": [
+          "galaxyclient.exe"
+        ],
+        "scheme": "goggalaxy",
+        "store": "gog"
+      },
+      {
+        "id": "purple",
+        "prefix": "purple-",
+        "programs": [
+          "purplelauncher.exe",
+          "purple.exe"
+        ],
+        "scheme": "nc-purple",
+        "store": "purple"
+      },
+      {
+        "id": "hoyoplay",
+        "prefix": "hoyoplay-",
+        "programs": [
+          "launcher.exe"
+        ],
+        "scheme": "hyp",
+        "store": "hoyoplay"
+      },
+      {
+        "id": "ubisoft-connect",
+        "prefix": "ubisoft-",
+        "programs": [
+          "ubisoftconnect.exe",
+          "upc.exe",
+          "uplay.exe"
+        ],
+        "scheme": "uplay",
+        "store": "ubisoft"
+      },
+      {
+        "id": "riot-client",
+        "prefix": "riot-",
+        "programs": [
+          "riotclientservices.exe"
+        ],
+        "scheme": "riotclient",
+        "store": "riot"
+      }
+    ],
+    "common": "steamapps/common/",
+    "excludedInstances": [
+      "steam.default",
+      "battlenet.default"
+    ],
+    "indexField": "path",
+    "indexes": [
+      "drive_c/Program Files (x86)/Steam/steamapps/libraryfolders.vdf",
+      "drive_c/Program Files (x86)/Steam/config/libraryfolders.vdf",
+      "drive_c/Program Files/Steam/steamapps/libraryfolders.vdf"
+    ],
+    "installed": [
+      "drive_c/Program Files (x86)/Steam/steamapps/common/",
+      "drive_c/Program Files/Steam/steamapps/common/"
+    ],
+    "ownsArgs": [
+      "battle.net.exe"
+    ],
+    "repairs": {
+      "steam-launcher": {
+        "args": [
+          "-no-cef-sandbox"
+        ],
+        "path": "C:/Program Files (x86)/Steam/steam.exe",
+        "program": "steam.exe"
+      }
+    },
+    "reservedSchemes": [
+      "epicgames"
+    ],
+    "search": [
+      "SteamLibrary/steamapps/common/",
+      "Steam/steamapps/common/",
+      "Steam/games/steamapps/common/",
+      "games/steamapps/common/",
+      "Games/steamapps/common/",
+      "Games/Steam/steamapps/common/",
+      "steamapps/common/"
+    ],
+    "siblings": {
+      "battle.net launcher.exe": "Battle.net.exe"
+    },
+    "switches": {
+      "-applaunch": 1,
+      "-no-cef-sandbox": 0
+    }
+  },
+  "reporting": {
+    "products": [
+      {
+        "id": "dnf",
+        "key": "product:b8b16400c978435c8232fe203d4bb525",
+        "store": "windows",
+        "title": "던전앤파이터"
+      },
+      {
+        "id": "lost-ark",
+        "key": "product:627e2e1fe3219367eba30348f8d00ffc",
+        "store": "windows",
+        "title": "로스트아크"
+      },
+      {
+        "id": "black-desert",
+        "key": "binary:22313dd9f8f4d0cf850c3d1b17c5ea7d",
+        "store": "windows",
+        "title": "검은사막"
+      },
+      {
+        "id": "fen",
+        "key": "product:75445a5c05b0937f08393c889ca1f671",
+        "store": "battlenet",
+        "title": "디아블로 IV"
+      },
+      {
+        "id": "pro",
+        "key": "product:b2b0a2faf4b2f365f2146599df2c590d",
+        "store": "battlenet",
+        "title": "오버워치 2"
+      }
+    ],
+    "stores": [
+      {
+        "installedCode": true,
+        "prefix": "bnet-",
+        "slugs": [
+          "battlenet",
+          "battle.net"
+        ],
+        "store": "battlenet"
+      },
+      {
+        "catalog": true,
+        "prefix": "epic-",
+        "slugs": [
+          "epic-games",
+          "epic_games",
+          "epic"
+        ],
+        "store": "epic"
+      },
+      {
+        "manifest": {
+          "id": "gameId",
+          "path": "path",
+          "prefix": "goggame-",
+          "primary": "isPrimary",
+          "suffix": ".info",
+          "tasks": "playTasks"
+        },
+        "prefix": "gog-",
+        "slugs": [
+          "gog",
+          "gog-galaxy"
+        ],
+        "store": "gog",
+        "uri": "^goggalaxy://launch/([1-9][0-9]{0,9})/?$"
+      },
+      {
+        "prefix": "ubisoft-",
+        "registry": {
+          "folder": "installdir",
+          "marker": "Ubisoft",
+          "roots": [
+            "software/ubisoft/launcher/installs/",
+            "software/wow6432node/ubisoft/launcher/installs/"
+          ]
+        },
+        "slugs": [
+          "ubisoft",
+          "ubisoft-connect",
+          "uplay"
+        ],
+        "store": "ubisoft",
+        "uri": "^uplay://launch/([1-9][0-9]{0,9})(?:/[0-9]+)?/?$"
+      }
+    ]
+  },
+  "skipProgramIcons": [
+    "purplelauncher.exe"
+  ]
+}

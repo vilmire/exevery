@@ -1,0 +1,34 @@
+/* The start guide (app/startGuide.ts) and what is shown once at the first game. */
+.start-guide, .play-tips { flex: none; margin: 14px 16px 6px; padding: 16px 20px; border-radius: 12px; background: var(--ex-bg-surface); }
+.library-start > .start-guide { width: min(720px, calc(100% - 32px)); margin: 28px auto; }
+.library-page.library-start:has(> .start-guide) { overflow-y: auto; }
+.start-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.start-guide-head h2 { margin: 0; font-size: var(--ex-fs-lg); font-weight: 650; color: var(--ex-text-primary); outline: none; }
+.library-start > .start-guide .start-guide-head h2 { font-size: var(--ex-fs-2xl); letter-spacing: var(--ex-tracking-tight); }
+.start-guide ol { margin: 10px 0 0; padding: 0; list-style: none; }
+.start-guide li { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border); }
+.start-guide-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border); color: var(--ex-text-secondary); font-size: var(--ex-fs-sm); font-weight: 650; font-variant-numeric: tabular-nums; }
+.start-guide li[data-state="done"] .start-guide-mark { border-color: transparent; background: var(--ex-btn-fill); }
+.start-guide li[data-state="now"] .start-guide-mark { border-color: var(--ex-text-primary); color: var(--ex-text-primary); }
+.start-guide-step { flex: 1; min-width: 0; }
+.start-guide h3 { margin: 0; font-size: var(--ex-fs-base); font-weight: 600; line-height: 24px; color: var(--ex-text-primary); }
+.start-guide li[data-state="done"] h3, .start-guide li[data-state="todo"] h3 { font-weight: 500; color: var(--ex-text-secondary); }
+.start-guide p, .play-tips p { margin: 2px 0 10px; font-size: var(--ex-fs-sm); line-height: var(--ex-lh-body); color: var(--ex-text-secondary); }
+.start-guide .btn-primary[data-guide] { min-height: 34px; padding: 0 18px; }
+.start-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* The runtime's card is this step: the title is the step's. */
+.start-guide .runtime-card { flex-wrap: wrap; justify-content: flex-start; gap: 10px 14px; margin: 0; padding: 0; border: 0; background: none; }
+.start-guide .runtime-card-text { flex: 1 0 100%; }
+.start-guide .runtime-card h2, .library-start .start-guide .start-mark { display: none; }
+.start-guide .runtime-card p { margin: 2px 0 0; font-size: var(--ex-fs-sm); }
+.start-guide .runtime-card .btn-primary { order: 0; }
+.start-guide .runtime-card .runtime-card-size { order: 1; }
+
+
+.start-guide .storage-split, .play-tips .storage-split { padding: 0; border: 0; background: none; box-shadow: none; }
+.start-guide > .play-tips-rows { padding-top: 12px; border-top: 1px solid var(--border); }
+/* On its own page the card is one column, also in a short window. */
+.library-start > .runtime-card { flex-wrap: nowrap; }
+.start-guide-target { display: flex; align-items: center; gap: 14px; }
+.start-guide-target strong { font-size: var(--ex-fs-base); overflow-wrap: anywhere; }

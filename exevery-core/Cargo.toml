@@ -1,0 +1,27 @@
+[package]
+name = "exevery-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+mlua = { version = "0.12.3", features = ["luau", "error-send", "serialize"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+serde_yaml = "0.9"
+sha2 = "0.10"
+# macOS can hand over file names decomposed (NFD), while Wine and the scripts
+# expect NFC, so user-supplied names are normalized on the way in.
+unicode-normalization = "0.1"
+# Unpacks the runtime's downloads. Linked in, because macOS has no `zstd` program.
+zstd = "0.13"
+# Unpack Microsoft's redistributables (CAB, and MSI compound files holding
+# CABs) in-process instead of running their installers. See `src/redist.rs`.
+cab = "0.6"
+cfb = "0.16"
+rusqlite = "0.37"
+bson = "2.15"
+roxmltree = "0.21"

@@ -1,0 +1,12 @@
+/* The bell retains the full text when there is no room for more banners. */
+.toast-host {
+  max-height: calc(100dvh - var(--toolbar-height, 56px) - var(--taskbar-height, 48px) - 16px);
+}
+.toast-host .toast { flex-shrink: 0; }
+.toast-host .toast[inert] { pointer-events: none; }
+.toast-host .toast-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}

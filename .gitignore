@@ -1,0 +1,12 @@
+# Built
+/build/
+/target/
+.build/
+dist/
+node_modules/
+
+# Fetched by scripts/fetch-classic-runtime-assets.sh
+/profiles/common/ddraw/ddraw.dll
+/profiles/common/ddraw/Shaders/
+
+.DS_Store

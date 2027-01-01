@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exevery Profile Package profile.yaml",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "id",
+    "slug",
+    "display_name",
+    "vendor",
+    "category",
+    "support_level",
+    "risk_level",
+    "summary"
+  ],
+  "oneOf": [{ "required": ["scripts"] }, { "required": ["recipe"] }],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "display_name": { "type": "string", "minLength": 1 },
+    "vendor": { "type": "string", "minLength": 1 },
+    "category": { "type": "string", "minLength": 1 },
+    "support_level": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "installable",
+        "launchable",
+        "usable_basic",
+        "verified",
+        "partial",
+        "blocked",
+        "deprecated"
+      ]
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "experimental", "blocked"]
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "locale": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "properties": {
+            "language": { "type": "string", "minLength": 1 },
+            "fonts": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "properties": {
+        "trust_level": {
+          "type": "string",
+          "enum": ["curated", "community", "local", "experimental"]
+        },
+        "reports": {
+          "type": "object",
+          "properties": {
+            "open": { "type": "integer", "minimum": 0 },
+            "total": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "homepage": { "type": "string" },
+        "installer": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "official_url",
+                "user_supplied",
+                "manual_steps",
+                "unsupported"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recipe": {
+      "type": "string",
+      "description": "In place of scripts: the file of installation rules beside profile.yaml.",
+      "minLength": 1
+    },
+    "scripts": {
+      "type": "object",
+      "required": ["install", "launch", "uninstall"],
+      "properties": {
+        "detect": { "type": "string" },
+        "install": { "type": "string" },
+        "launch": { "type": "string" },
+        "verify": { "type": "string" },
+        "repair": { "type": "string" },
+        "uninstall": { "type": "string" },
+        "cleanup": { "type": "string" }
+      }
+    },
+    "runtime_lock": {
+      "type": "object",
+      "required": ["vm_image", "wine", "translation", "prefix_arch"],
+      "properties": {
+        "vm_image": { "type": "string", "minLength": 1 },
+        "wine": { "type": "string", "minLength": 1 },
+        "prefix_arch": { "type": "string", "minLength": 1 },
+        "translation": {
+          "type": "object",
+          "required": ["engine", "version"],
+          "properties": {
+            "engine": { "type": "string", "minLength": 1 },
+            "version": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "runtime_variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "status", "runtime_lock"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["preferred", "supported", "experimental", "blocked", "deprecated"]
+          },
+          "support_level": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "installable",
+              "launchable",
+              "usable_basic",
+              "verified",
+              "partial",
+              "blocked",
+              "deprecated"
+            ]
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "experimental", "blocked"]
+          },
+          "runtime_lock": { "$ref": "#/properties/runtime_lock" },
+          "locale": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "runtime_policy": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["shared", "dedicated", "isolated"]
+        },
+        "group": {
+          "type": "string",
+          "enum": ["general", "finance", "experimental", "custom"]
+        },
+        "isolation_reason": { "type": ["string", "null"] }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "properties": {
+        "windows": { "$ref": "#/$defs/dependencyList" },
+        "fonts": { "$ref": "#/$defs/dependencyList" },
+        "redistributables": { "$ref": "#/$defs/dependencyList" },
+        "registry": { "$ref": "#/$defs/dependencyList" },
+        "security_modules": { "$ref": "#/$defs/dependencyList" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "checks": { "type": "array", "items": { "type": "string" } },
+        "checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "status"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "label": { "type": "string", "minLength": 1 },
+              "status": {
+                "type": "string",
+                "enum": ["untested", "planned", "passed", "failed", "blocked", "not_applicable"]
+              },
+              "required_for": { "type": "string" },
+              "evidence": { "type": "array", "items": { "type": "string" } },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dependencyList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "scope", "source"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "scope": {
+            "type": "string",
+            "enum": ["profile", "instance", "runtime", "session"]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "redistributable",
+              "system_package",
+              "user_supplied",
+              "official_url",
+              "script",
+              "manual_steps",
+              "bundled",
+              "unknown"
+            ]
+          },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "packages": { "type": "array", "items": { "type": "string" } },
+          "install_to": { "type": "array", "items": { "type": "string" } },
+          "required_for": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["install", "launch", "verify", "repair", "uninstall", "cleanup"]
+            }
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

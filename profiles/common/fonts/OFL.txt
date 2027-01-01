@@ -1,0 +1,25 @@
+Open Font & Font Substitution Licensing Notice (profiles/common/fonts/OFL.txt)
+==============================================================================
+
+1. Open-Licensed Target Fonts Only
+----------------------------------
+Exevery Community exclusively provisions open-licensed font files into Wine prefixes:
+- NanumGothic (`NanumGothic-Regular.ttf`, `NanumGothic-Bold.ttf`) — Copyright (c) NAVER Corp., licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+- Noto Sans CJK / Noto Serif CJK (`NotoSansCJK-Regular.ttc`, `NotoSerifCJK-Regular.ttc`) — Copyright (c) Google LLC / Adobe Inc., licensed under the SIL Open Font License, Version 1.1 (OFL-1.1).
+- Liberation Fonts / DejaVu Sans — open-licensed under SIL OFL-1.1 / Bitstream Vera + Public Domain.
+
+2. Proprietary Microsoft Font Names (Registry Substitution Keys Only)
+---------------------------------------------------------------------
+Proprietary Microsoft font files (`MS Gothic`, `MS PGothic`, `Meiryo`, `Yu Gothic`,
+`SimSun`, `NSimSun`, `Microsoft YaHei`, `PMingLiU`, `MingLiU`, `Microsoft JhengHei`,
+`Gulim`, `Dotum`, `Batang`, `Malgun Gothic`, `Segoe UI`, `Arial`, `Tahoma`) are
+NEVER bundled, copied, or redistributed as font binaries. Those names appear solely
+as Windows registry `FontSubstitutes` / `FontLink\SystemLink` / `Software\Wine\Fonts\Replacements`
+lookup keys pointing to open-licensed target fonts (`NanumGothic` / `Noto Sans CJK`).
+
+3. SIL Open Font License, Version 1.1 (Summary)
+-----------------------------------------------
+Permission is hereby granted, free of charge, to any person obtaining a copy of the
+Font Software, to use, study, copy, merge, embed, modify, redistribute, and sell
+modified and unmodified copies of the Font Software, subject to the conditions of
+the SIL Open Font License v1.1 (https://scripts.sil.org/OFL).

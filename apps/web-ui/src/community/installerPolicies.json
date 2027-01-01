@@ -1,0 +1,189 @@
+{
+  "battlenet": {
+    "hosts": [
+      "downloader.battle.net"
+    ],
+    "page": "https://download.battle.net/desktop",
+    "terms": "https://www.blizzard.com/en-us/legal/cd40e5a5-d042-4012-b227-820347c5b592/blizzard"
+  },
+  "black-desert-kr": {
+    "hosts": [
+      "kro-o-dn.playblackdesert.com"
+    ],
+    "page": "https://www.kr.playblackdesert.com/ko-kr/Data/Down",
+    "terms": "https://www.kr.playblackdesert.com/ko-kr/Policy?policyNo=67"
+  },
+  "ea-app": {
+    "hosts": [
+      "origin-a.akamaihd.net"
+    ],
+    "page": "https://www.ea.com/ea-app",
+    "terms": "https://www.ea.com/legal/user-agreement"
+  },
+  "epic-games": {
+    "existingFile": true,
+    "hosts": [
+      "launcher-public-service-prod06.ol.epicgames.com",
+      "epicgames-download1.akamaized.net"
+    ],
+    "instructions": {
+      "de": "Prüfe die Bedingungen und wähle eine vorhandene .msi-Datei. Verwende für einen neuen Download das Rezept Epic Games Launcher Preview (EXE).",
+      "en": "Review the terms and choose an existing .msi file. For a new download, use the Epic Games Launcher Preview (EXE) recipe.",
+      "es": "Revisa las condiciones y elige un archivo .msi que ya tengas. Para descargar uno nuevo, usa la receta Epic Games Launcher Preview (EXE).",
+      "fr": "Lisez les conditions et sélectionnez un fichier .msi existant. Pour un nouveau téléchargement, utilisez la recette Epic Games Launcher Preview (EXE).",
+      "ja": "規約を確認し、お持ちの .msi ファイルを選択してください。新規ダウンロードには Epic Games Launcher Preview (EXE) レシピを使います。",
+      "ko": "약관을 확인한 뒤 보유한 .msi 파일을 선택하세요. 새로 받으려면 Epic Games Launcher Preview (EXE) 레시피를 사용하세요.",
+      "pt-BR": "Confira os termos e selecione um arquivo .msi existente. Para um novo download, use a receita Epic Games Launcher Preview (EXE).",
+      "ru": "Прочитайте условия и выберите имеющийся файл .msi. Для новой загрузки используйте рецепт Epic Games Launcher Preview (EXE).",
+      "zh-Hans": "请查看条款并选择已有的 .msi 文件。如需下载，请使用 Epic Games Launcher Preview (EXE) 配方。",
+      "zh-Hant": "請查看條款並選取現有的 .msi 檔案。如需下載，請使用 Epic Games Launcher Preview (EXE) 配方。"
+    },
+    "localizedTerms": {
+      "de": "https://legal.epicgames.com/de/store/eula",
+      "es": "https://legal.epicgames.com/es-ES/store/eula",
+      "fr": "https://legal.epicgames.com/fr/store/eula",
+      "ja": "https://legal.epicgames.com/ja/store/eula",
+      "ko": "https://legal.epicgames.com/ko/store/eula",
+      "pt-BR": "https://legal.epicgames.com/pt-BR/store/eula",
+      "ru": "https://legal.epicgames.com/ru/store/eula",
+      "zh-Hans": "https://legal.epicgames.com/zh-CN/store/eula",
+      "zh-Hant": "https://legal.epicgames.com/zh-Hant/store/eula"
+    },
+    "page": "https://store.epicgames.com/download?lang=ko",
+    "terms": "https://legal.epicgames.com/store/eula"
+  },
+  "epic-games-preview": {
+    "hosts": [
+      "launcher.epicgames.com"
+    ],
+    "instructions": {
+      "de": "Wenn du den Bedingungen zustimmst, klicke im Einleitungstext auf Windows und ziehe die .exe hierher. Die Vorschau kann den alten Launcher in dieser Umgebung entfernen.",
+      "en": "If you agree to the terms, click Windows in the opening sentence and drop the .exe here. Preview may remove the old launcher in this environment.",
+      "es": "Si aceptas las condiciones, pulsa Windows en el texto inicial y arrastra aquí el .exe. La versión preliminar puede eliminar el iniciador anterior de este entorno.",
+      "fr": "Si vous acceptez les conditions, cliquez sur Windows en haut de page et déposez le .exe ici. La préversion peut supprimer l’ancien lanceur de cet environnement.",
+      "ja": "規約に同意する場合はページ冒頭の Windows をクリックし、.exe をここにドロップしてください。同じ環境の旧ランチャーは削除される場合があります。",
+      "ko": "약관에 동의하면 공식 페이지 상단 문장에서 Windows를 클릭하고 .exe를 여기로 끌어오세요. 같은 환경의 기존 런처는 제거될 수 있습니다.",
+      "pt-BR": "Se aceitar os termos, clique em Windows no texto inicial e arraste o .exe para cá. A prévia pode remover o inicializador antigo deste ambiente.",
+      "ru": "Если вы согласны с условиями, нажмите Windows в начале страницы и перетащите сюда файл .exe. Предварительная версия может удалить старую версию в этой среде.",
+      "zh-Hans": "如同意条款，请点击页面开头的 Windows，将 .exe 拖到这里。预览版可能会移除此环境中的旧版启动器。",
+      "zh-Hant": "若同意條款，請點選頁面開頭的 Windows，將 .exe 拖到這裡。預覽版可能會移除此環境中的舊版啟動器。"
+    },
+    "localizedTerms": {
+      "de": "https://legal.epicgames.com/de/store/eula",
+      "es": "https://legal.epicgames.com/es-ES/store/eula",
+      "fr": "https://legal.epicgames.com/fr/store/eula",
+      "ja": "https://legal.epicgames.com/ja/store/eula",
+      "ko": "https://legal.epicgames.com/ko/store/eula",
+      "pt-BR": "https://legal.epicgames.com/pt-BR/store/eula",
+      "ru": "https://legal.epicgames.com/ru/store/eula",
+      "zh-Hans": "https://legal.epicgames.com/zh-CN/store/eula",
+      "zh-Hant": "https://legal.epicgames.com/zh-Hant/store/eula"
+    },
+    "page": "https://launcher.epicgames.com/",
+    "terms": "https://legal.epicgames.com/store/eula"
+  },
+  "gog-galaxy": {
+    "hosts": [
+      "content-system.gog.com"
+    ],
+    "page": "https://www.gog.com/galaxy",
+    "terms": "https://support.gog.com/hc/en-us/articles/360023617474-GOG-GALAXY-Licence-Agreement"
+  },
+  "hoyoplay": {
+    "hosts": [
+      "sg-public-api.hoyoverse.com",
+      "download-porter.hoyoverse.com"
+    ],
+    "page": "https://hoyoplay.hoyoverse.com/",
+    "terms": "https://fastcdn.hoyoverse.com/static-resource-v2/2025/08/22/2f9bf59de8378a2c58833b4b21c799ed_699432398795830104.pdf"
+  },
+  "nexon-plug": {
+    "hosts": [
+      "platform.nexon.com"
+    ],
+    "page": "https://platform.nexon.com/nexonplug/html/pop_plug_agreement.html",
+    "terms": "https://platform.nexon.com/nexonplug/html/pop_plug_agreement.html"
+  },
+  "playnite": {
+    "hosts": [
+      "playnite.link"
+    ],
+    "page": "https://playnite.link/",
+    "terms": "https://github.com/JosefNemec/Playnite/blob/master/LICENSE.md"
+  },
+  "purple": {
+    "hosts": [
+      "gs-purple-inst.download.ncupdate.com"
+    ],
+    "page": "https://purple.plaync.com/download",
+    "terms": "https://www.plaync.com/policy/service/game"
+  },
+  "riot-client": {
+    "hosts": [
+      "lol.secure.dyn.riotcdn.net"
+    ],
+    "localizedTerms": {
+      "ko": "https://www.riotgames.com/ko/terms-of-service",
+      "zh-Hant": "https://www.riotgames.com/zh-hant/terms-of-service"
+    },
+    "page": "https://www.leagueoflegends.com/download/",
+    "terms": "https://www.riotgames.com/en/terms-of-service"
+  },
+  "rockstar": {
+    "hosts": [
+      "gamedownloads.rockstargames.com"
+    ],
+    "page": "https://support.rockstargames.com/articles/4extB4aITvMKdDEZzsFAwE/rockstar-games-launcher-download",
+    "terms": "https://www.take2games.com/legal"
+  },
+  "silver-palace": {
+    "hosts": [
+      "p7m2vn8h.elementagames.com"
+    ],
+    "localizedTerms": {
+      "de": "https://silverpalace.elementagames.com/de-de/terms-of-service",
+      "es": "https://silverpalace.elementagames.com/es-es/terms-of-service",
+      "fr": "https://silverpalace.elementagames.com/fr-fr/terms-of-service",
+      "ja": "https://silverpalace.elementagames.com/ja-jp/terms-of-service",
+      "ko": "https://silverpalace.elementagames.com/ko-kr/terms-of-service",
+      "ru": "https://silverpalace.elementagames.com/ru-ru/terms-of-service",
+      "zh-Hant": "https://silverpalace.elementagames.com/zh-tw/terms-of-service"
+    },
+    "page": "https://silverpalace.elementagames.com/",
+    "terms": "https://silverpalace.elementagames.com/en-us/terms-of-service"
+  },
+  "steam": {
+    "hosts": [
+      "cdn.cloudflare.steamstatic.com",
+      "cdn.akamai.steamstatic.com",
+      "cdn.fastly.steamstatic.com"
+    ],
+    "page": "https://store.steampowered.com/about/",
+    "terms": "https://store.steampowered.com/subscriber_agreement/"
+  },
+  "stove": {
+    "hosts": [
+      "sgs-live-dl.game.playstove.com"
+    ],
+    "page": "https://store.onstove.com/download",
+    "terms": "https://clause.onstove.com/stove/terms"
+  },
+  "ubisoft-connect": {
+    "hosts": [
+      "static3.cdn.ubi.com"
+    ],
+    "localizedTerms": {
+      "de": "https://www.ubisoft.com/legal/documents/termsofuse/de-DE",
+      "es": "https://www.ubisoft.com/legal/documents/termsofuse/es-ES",
+      "fr": "https://www.ubisoft.com/legal/documents/termsofuse/fr-FR",
+      "ja": "https://www.ubisoft.com/legal/documents/termsofuse/ja-JP",
+      "ko": "https://www.ubisoft.com/legal/documents/termsofuse/ko-KR",
+      "pt-BR": "https://www.ubisoft.com/legal/documents/termsofuse/pt-BR",
+      "ru": "https://www.ubisoft.com/legal/documents/termsofuse/ru-RU",
+      "zh-Hans": "https://www.ubisoft.com/legal/documents/termsofuse/zh-CN",
+      "zh-Hant": "https://www.ubisoft.com/legal/documents/termsofuse/zh-TW"
+    },
+    "page": "https://www.ubisoft.com/en-us/ubisoft-connect",
+    "terms": "https://www.ubisoft.com/legal/documents/termsofuse/en-US"
+  }
+}

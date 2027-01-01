@@ -1,0 +1,92 @@
+[
+  {
+    "id": "battlenet",
+    "name": "Battle.net",
+    "profile": true,
+    "schemes": [
+      "battlenet",
+      "blizzard"
+    ],
+    "certificate": {
+      "hostname": "localbattle.net",
+      "port": 22885
+    }
+  },
+  {
+    "id": "epic-games",
+    "name": "Epic Games",
+    "profile": true,
+    "schemes": [
+      "com.epicgames.launcher"
+    ]
+  },
+  {
+    "id": "steam",
+    "name": "Steam",
+    "profile": true,
+    "schemes": [
+      "steam"
+    ]
+  },
+  {
+    "id": "black-desert-kr",
+    "name": "검은사막 한국",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "ea-app",
+    "name": "EA app",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "gog-galaxy",
+    "name": "GOG GALAXY",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "hoyoplay",
+    "name": "HoYoPlay",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "nexon-plug",
+    "name": "Nexon Plug",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "purple",
+    "name": "PURPLE",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "riot-client",
+    "name": "Riot Client",
+    "profile": false,
+    "schemes": [],
+    "recommended": false
+  },
+  {
+    "id": "rockstar",
+    "name": "Rockstar Games Launcher",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "stove",
+    "name": "STOVE",
+    "profile": false,
+    "schemes": []
+  },
+  {
+    "id": "ubisoft-connect",
+    "name": "Ubisoft Connect",
+    "profile": false,
+    "schemes": []
+  }
+]

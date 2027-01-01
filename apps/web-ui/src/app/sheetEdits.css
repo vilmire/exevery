@@ -1,0 +1,16 @@
+.app-detail > .sheet-feedback {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 22px;
+  max-height: 20vh;
+  overflow-y: auto;
+  background: var(--surface-alt);
+}
+.sheet-feedback .action-feedback {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sheet-feedback button { flex: none; }

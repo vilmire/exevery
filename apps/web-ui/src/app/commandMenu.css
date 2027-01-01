@@ -1,0 +1,12 @@
+.container-game-row:focus {
+  outline: 2px solid var(--ex-primary);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.tile-context-status {
+  padding: 5px 10px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 12px;
+}

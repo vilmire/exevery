@@ -1,0 +1,47 @@
+{
+  "battlenet": {
+    "name": "Battle.net",
+    "text": {
+      "de": "Blizzard Battle.net Desktop-App.",
+      "en": "Blizzard Battle.net desktop app.",
+      "es": "Aplicación de escritorio de Blizzard Battle.net.",
+      "fr": "Application de bureau Blizzard Battle.net.",
+      "ja": "Blizzard Battle.net デスクトップアプリ。",
+      "ko": "Blizzard 게임 실행을 위한 데스크톱 앱입니다.",
+      "pt-BR": "Aplicativo para desktop Blizzard Battle.net.",
+      "ru": "Настольное приложение Blizzard Battle.net.",
+      "zh-Hans": "暴雪战网桌面客户端。",
+      "zh-Hant": "暴雪 Battle.net 桌面應用程式。"
+    }
+  },
+  "epic-games": {
+    "name": "Epic Games Launcher",
+    "text": {
+      "de": "Epic Games Store-Client mit automatischer Spielerkennung.",
+      "en": "Epic Games Store client with automatic game detection.",
+      "es": "Cliente de Epic Games Store con detección automática de juegos.",
+      "fr": "Client Epic Games Store avec détection automatique des jeux.",
+      "ja": "Epic Games ランチャー。",
+      "ko": "Epic Games 스토어 클라이언트입니다.",
+      "pt-BR": "Cliente da Epic Games Store com detecção automática de jogos.",
+      "ru": "Клиент Epic Games Store с автоматическим обнаружением игр.",
+      "zh-Hans": "Epic 游戏商城客户端。",
+      "zh-Hant": "Epic Games 商城用戶端。"
+    }
+  },
+  "steam": {
+    "name": "Steam",
+    "text": {
+      "de": "Windows-Steam-Client mit 3D-Metal-Beschleunigung.",
+      "en": "Windows Steam client with 3D Metal acceleration.",
+      "es": "Cliente de Steam para Windows con aceleración 3D Metal.",
+      "fr": "Client Steam pour Windows avec accélération 3D Metal.",
+      "ja": "3D Metal に対応した Windows 版 Steam クライアント。",
+      "ko": "3D Metal 가속을 지원하는 Windows용 Steam 클라이언트입니다.",
+      "pt-BR": "Cliente Steam para Windows com aceleração 3D Metal.",
+      "ru": "Клиент Steam для Windows с ускорением 3D Metal.",
+      "zh-Hans": "支持 3D Metal 加速的 Windows 版 Steam 客户端。",
+      "zh-Hant": "支援 3D Metal 加速的 Windows 版 Steam 用戶端。"
+    }
+  }
+}

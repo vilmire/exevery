@@ -1,0 +1,301 @@
+//! Only compiled-in code receives these readers. Community recipes never
+//! receive a native handle, a registry hive or a host path.
+use super::*;
+use mlua::{FromLuaMulti, IntoLuaMulti, Lua, LuaSerdeExt, ObjectLike, Table};
+
+thread_local! {
+    static VM: Lua = {
+        let lua = Lua::new();
+        lua.sandbox(true).expect("sandbox bundled library");
+        let arguments=lua.create_function(|_,id:String| Ok(crate::launcher_catalog::profile_arguments(&id))).expect("profile arguments");
+        let library = lua.load(include_str!("launcher_library.luau")).call::<Table>(arguments).expect("bundled library");
+        lua.set_named_registry_value("library", library).expect("store library");
+        lua
+    };
+}
+
+pub(super) fn call<T: FromLuaMulti>(name: &str, args: impl IntoLuaMulti) -> T {
+    VM.with(|lua| {
+        let library: Table = lua.named_registry_value("library").expect("library");
+        library
+            .call_function(name, args)
+            .expect("bundled launcher rule")
+    })
+}
+
+pub(super) fn decode<T: serde::de::DeserializeOwned>(name: &str, args: impl IntoLuaMulti) -> T {
+    let value: mlua::Value = call(name, args);
+    VM.with(|lua| lua.from_value(value).expect("bundled launcher data"))
+}
+
+/// Only bundled policy receives probes, scoped to this prefix and this call.
+pub(super) fn resolve<T: FromLuaMulti>(prefix: &Path, name: &str, args: impl IntoLuaMulti) -> T {
+    VM.with(|lua| {
+        let roots = [("C:".to_string(), prefix.join("drive_c"))];
+        lua.scope(|scope| {
+            let probes = lua.create_table()?;
+            probes.set(
+                "file",
+                scope.create_function(|_, path: String| {
+                    Ok(super::scan::installed_file(&roots, &path).is_some())
+                })?,
+            )?;
+            probes.set(
+                "directory",
+                scope.create_function(|_, path: String| {
+                    Ok(super::scan::installed_path(&roots, &path).is_some_and(|p| p.is_dir()))
+                })?,
+            )?;
+            probes.set(
+                "user_handler",
+                scope.create_function(|_, (scheme, path): (String, String)| {
+                    Ok(super::scan::user_handler(prefix, &scheme, &path))
+                })?,
+            )?;
+            probes.set(
+                "remove_incomplete",
+                scope.create_function(|_, path: String| {
+                    if let Some(file) = super::scan::installed_file(&roots, &path)
+                        && let Ok(base) = roots[0].1.canonicalize()
+                        && let Ok(rel) = file.strip_prefix(&roots[0].1)
+                        && file.canonicalize().ok() == Some(base.join(rel))
+                    {
+                        let _ = fs::remove_file(file);
+                    }
+                    Ok(())
+                })?,
+            )?;
+            let library: Table = lua.named_registry_value("library")?;
+            let mut values = args.into_lua_multi(lua)?;
+            values.push_front(mlua::Value::Table(probes));
+            library.call_function(name, values)
+        })
+        .expect("bundled launcher paths")
+    })
+}
+
+pub(super) fn products(data: &[u8]) -> Vec<super::scan::ProductInstall> {
+    VM.with(|lua| {
+        let library: Table = lua.named_registry_value("library").ok()?;
+        let rows = library
+            .call_function(
+                "products",
+                (
+                    lua.create_string(data).ok()?,
+                    lua.create_function(super::library_scan::protobuf).ok()?,
+                ),
+            )
+            .ok()?;
+        lua.from_value(rows).ok()
+    })
+    .unwrap_or_default()
+}
+
+#[derive(Deserialize)]
+pub(super) struct Registration {
+    pub prefer_link: bool,
+    pub legacy_prefix: Option<String>,
+    pub current_prefix: Option<String>,
+}
+
+pub(super) fn registration(store: &str, registry: bool, link: bool) -> Registration {
+    let result = call("registration", (store, registry, link));
+    VM.with(|lua| lua.from_value(result).expect("registration policy"))
+}
+
+#[derive(Deserialize)]
+pub(crate) struct Client {
+    pub id: String,
+    pub store: String,
+    pub prefix: String,
+    pub scheme: String,
+    pub programs: Vec<String>,
+    pub registration: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct HostPolicy {
+    pub clients: Vec<Client>,
+    pub windows: Vec<String>,
+    pub dpi_unaware: Vec<String>,
+    pub crash_reports: Vec<String>,
+    pub account_folders: Vec<String>,
+    pub log_folders: Vec<String>,
+    pub reserved_schemes: Vec<String>,
+}
+
+pub(crate) static POLICY: std::sync::LazyLock<HostPolicy> =
+    std::sync::LazyLock::new(|| decode("host_policy", ()));
+
+fn program(path: &str) -> Option<String> {
+    path.rsplit(['/', '\\']).next().map(str::to_ascii_lowercase)
+}
+
+#[derive(Default)]
+pub(super) struct Inventory {
+    pub install_link: Option<InstallLink>,
+    pub prefix: Option<String>,
+    pub games: Vec<DiscoveredContainerGame>,
+    pub watch_files: Vec<String>,
+    pub artwork: BTreeMap<String, BTreeMap<String, String>>,
+    pub listed: Vec<(String, HashSet<String>)>,
+    pub exclude: Option<regex::Regex>,
+    pub icons: BTreeMap<String, String>,
+}
+
+pub(super) fn discover(
+    prefix: &Path,
+    roots: &[(String, PathBuf)],
+    client: Option<&ExecutableRegistration>,
+    registrations: &[ExecutableRegistration],
+    rules: &[super::launcher_rules::Rule],
+    source: Option<&str>,
+    preset: Option<&str>,
+    drives: bool,
+) -> Result<Inventory> {
+    use std::cell::RefCell;
+    let name = client.and_then(|c| program(&c.path));
+    let own = name.as_deref().and_then(super::library_scan::launcher_of);
+    let mut found = Inventory::default();
+    let scan = |source: &str, found: &mut Inventory| {
+        super::library_scan::scan(prefix, roots, client, registrations, source, drives, found)
+    };
+    if let Some(source) = source {
+        found.prefix = Some("library-".into());
+        scan(source, &mut found)?;
+        let mut ids = HashSet::new();
+        anyhow::ensure!(
+            found
+                .games
+                .iter()
+                .filter(|g| g.store == "library")
+                .all(|g| ids.insert(g.id.clone())),
+            "Duplicate library registration"
+        );
+    } else {
+        // An environment installed without a saved script runs the one its
+        // launcher's recipe carries, on C: unless the user allowed more. A store's entries count too:
+        // its script also drops the stale ones.
+        let mut programs: Vec<String> = name.clone().into_iter().collect();
+        programs.extend(registrations.iter().filter_map(|r| program(&r.path)));
+        for client in POLICY.clients.iter().filter(|c| c.registration.is_some()) {
+            if preset == Some(client.id.as_str())
+                || registrations
+                    .iter()
+                    .any(|r| r.id.starts_with(&client.prefix))
+            {
+                programs.extend(client.programs.first().cloned());
+            }
+        }
+        let mut done = HashSet::new();
+        for launcher in programs
+            .iter()
+            .filter_map(|p| super::library_scan::launcher_of(p))
+        {
+            if !done.insert(launcher) {
+                continue;
+            }
+            if let Some(script) = crate::launcher_catalog::library_script(launcher) {
+                scan(script, &mut found)?;
+            }
+        }
+    }
+    // A launcher known only by a registry record has no script to run.
+    if own.is_none()
+        && found.games.is_empty()
+        && let Some(name) = name.as_deref()
+        && let Some(rule) = rules.iter().find(|r| r.is_for(name))
+    {
+        found
+            .watch_files
+            .extend(["user.reg".into(), "system.reg".into()]);
+        found.prefix = Some(rule.id_prefix().into());
+        found.games = super::launcher_rules::games(rule, prefix, roots, client);
+    }
+    let output = RefCell::new(found);
+    VM.with(|lua| {
+        lua.scope(|scope| {
+            let read = lua.create_table()?;
+            read.set(
+                "list",
+                scope.create_function(|_, p: String| {
+                    output.borrow_mut().watch_files.push(p.clone());
+                    let entries =
+                        super::scan::installed_path(roots, &p).and_then(|d| fs::read_dir(d).ok());
+                    Ok(entries
+                        .into_iter()
+                        .flatten()
+                        .flatten()
+                        .take(1024)
+                        .filter(|e| e.file_type().is_ok_and(|t| !t.is_symlink()))
+                        .map(|e| format!("{p}/{}", e.file_name().to_string_lossy()))
+                        .collect::<Vec<_>>())
+                })?,
+            )?;
+            let library: Table = lua.named_registry_value("library")?;
+            // No borrow across calls into the recipe. An image lookup can also add watches.
+            let games = {
+                let scan = output.borrow();
+                scan.games
+                    .iter()
+                    .filter(|game| game.install_dir.is_some() || scan.icons.contains_key(&game.id))
+                    .cloned()
+                    .collect::<Vec<_>>()
+            };
+            for game in games {
+                let icon = output.borrow().icons.get(&game.id).cloned();
+                let mut images: BTreeMap<String, String> = library.call_function(
+                    "artwork",
+                    (
+                        read.clone(),
+                        &*game.store,
+                        game.store_app_id,
+                        game.install_dir,
+                        icon,
+                    ),
+                )?;
+                images.retain(|_, path| super::scan::installed_file(roots, path).is_some());
+                if let Some(icon) = images.get("icon") {
+                    output
+                        .borrow_mut()
+                        .icons
+                        .insert(game.id.clone(), icon.clone());
+                } else {
+                    output.borrow_mut().icons.remove(&game.id);
+                }
+                if !images.is_empty() {
+                    let mut result = output.borrow_mut();
+                    result.watch_files.extend(images.values().cloned());
+                    result.artwork.entry(game.id).or_default().extend(images);
+                }
+            }
+            Ok::<(), mlua::Error>(())
+        })
+    })?;
+    let mut result = output.into_inner();
+    result.watch_files.sort();
+    result.watch_files.dedup();
+    let mut seen = HashSet::new();
+    result.games.retain(|game| seen.insert(game.id.clone()));
+    Ok(result)
+}
+
+#[derive(Deserialize)]
+pub(super) struct Preset {
+    pub id: String,
+    pub label: String,
+    pub path: String,
+    #[serde(default)]
+    pub args: Vec<String>,
+}
+
+pub(super) fn preset(id: &str, active_path: &str, launching: bool) -> Option<Preset> {
+    let result: Option<Table> = call("preset", (id, active_path, launching));
+    result.map(|row| {
+        VM.with(|lua| {
+            lua.from_value(mlua::Value::Table(row))
+                .expect("bundled launcher preset")
+        })
+    })
+}

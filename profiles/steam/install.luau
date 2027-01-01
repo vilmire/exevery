@@ -1,0 +1,17 @@
+-- Steam. The rules are explained in exevery-core/src/install_recipe.rs.
+client("steam.exe")
+format("exe")
+place("Program Files (x86)/Steam")
+directory("Program Files (x86)/Steam/steamapps")
+remove("Program Files (x86)/Steam")
+install.download_page("SteamSetup.exe", "https://store.steampowered.com/about/")
+environment("STEAM_DISABLE_BROWSER_SANDBOX", "1")
+on.installer_selected("exe", function()
+    arguments("/S")
+end)
+outcome("return if event.hostExitCode == 0 then 'finish' else 'fail'")
+
+on.before_launch(function()
+    launch("-no-cef-sandbox", "-noreactlogin")
+    link("steam://", "{link}")
+end)

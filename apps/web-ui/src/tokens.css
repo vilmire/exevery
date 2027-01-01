@@ -1,0 +1,298 @@
+/** Shared surfaces, controls and type for the desktop interface. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Exevery core tokens */
+  --bg: #16171d;
+  --surface: #22232c;
+  --surface-alt: #30313b;
+  --border: #383a45;
+  --border-header: #383a45;
+  --border-button: #484a56;
+  --text: #f4f4f7;
+  --body: #c8cad5;
+  --muted: #b0b3c1;
+  /* Muted text (labels, hints, meta): at least 4.5:1 on every surface up to
+       --ex-bg-surface-active. */
+  --subtle: #b0b3c1;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 15px;
+  --radius-xl: 21px;
+  --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, Menlo, 'Apple SD Gothic Neo', 'Pretendard', monospace;
+
+  /* Mapped Exevery desktop aliases */
+  --ex-bg-base: var(--bg);
+  --ex-bg-elevated: var(--surface);
+  --ex-bg-surface: var(--surface-alt);
+  --ex-bg-surface-hover: #353640;
+  --ex-bg-sidebar: #22232c;
+  /* Secondary button fill: translucent, so a button reads the same on the
+     page, a card or a drawer instead of vanishing on a matching surface. */
+  --ex-btn-fill: rgba(255, 255, 255, 0.07);
+  --ex-btn-fill-hover: rgba(255, 255, 255, 0.12);
+  --ex-bg-surface-active: #3a3b46;
+
+  --ex-border: var(--border);
+  --ex-border-header: var(--border-header);
+  --ex-border-button: var(--border-button);
+  --ex-border-strong: #60626f;
+
+  --ex-text-primary: var(--text);
+  --ex-text-secondary: var(--body);
+  --ex-text-muted: var(--subtle);
+
+  /* Brand artwork is independent of the active control palette. */
+  --ex-brand-navy: #1e1b4b;
+  --ex-brand-coral: #ff7a59;
+  --ex-brand-cream: #fff6e5;
+  --ex-primary: #ff926e;
+  --ex-primary-hover: #ffa483;
+  --ex-primary-fg: #241916;
+  --ex-accent: #ff926e;
+
+  /* Restrained semantic status tokens */
+  --ex-success: #66d1ab;
+  --ex-warning: #f59e0b;
+  --ex-danger: #f05252;
+  --ex-info: #b0b3c1;
+
+  --ex-font-sans: var(--font-sans);
+  --ex-font-mono: var(--font-mono);
+
+  --ex-radius-sm: var(--radius-sm);
+  --ex-radius-md: var(--radius-md);
+  --ex-radius-lg: var(--radius-lg);
+
+  --ex-space-1: 4px;
+  --ex-space-2: 8px;
+  --ex-space-3: 12px;
+  --ex-space-4: 16px;
+  --ex-space-5: 20px;
+  --ex-space-6: 24px;
+  --ex-space-8: 32px;
+
+  /* Hairlines, elevation & chrome */
+  --ex-hairline: rgba(255, 255, 255, 0.06);
+  --ex-hairline-strong: rgba(255, 255, 255, 0.1);
+  --ex-highlight: 0 0 #0000;
+  --ex-highlight-strong: 0 0 #0000;
+  --ex-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ex-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --ex-shadow-md: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --ex-shadow-lg: 0 28px 64px -16px rgba(0, 0, 0, 0.7), 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+  --ex-surface-gradient: none;
+  --ex-chrome-gradient: none;
+  --ex-canvas-glow: none;
+  --ex-glass: rgba(31, 30, 56, 0.78);
+  --ex-overlay: rgba(8, 7, 20, 0.62);
+  --ex-blur: saturate(160%) blur(14px);
+
+  /* Focus & accent tones */
+  --ex-focus: rgba(255, 122, 89, 0.85);
+  --ex-accent-soft: #512e25;
+  --ex-accent-border: rgba(255, 122, 89, 0.5);
+
+  /* Status soft tones (shared by both themes — 12–14% alpha reads on light and dark) */
+  --ex-success-soft: rgba(16, 185, 129, 0.13);
+  --ex-warning-soft: rgba(245, 158, 11, 0.13);
+  --ex-danger-soft: rgba(240, 82, 82, 0.12);
+  --ex-success-border: rgba(16, 185, 129, 0.35);
+  --ex-warning-border: rgba(245, 158, 11, 0.35);
+  --ex-danger-border: rgba(240, 82, 82, 0.38);
+
+  --ex-scrollbar: rgba(255, 255, 255, 0.1);
+  --ex-scrollbar-hover: rgba(255, 255, 255, 0.18);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+
+    --bg: #f7f7f9;
+    --surface: #ffffff;
+    --surface-alt: #f0f1f5;
+    --border: #e4e5eb;
+    --border-header: #e4e5eb;
+    --border-button: #dadbe2;
+    --text: #20222e;
+    --body: #474b5b;
+    --muted: #606474;
+    /* Muted text: at least 4.5:1 on every light surface. */
+    --subtle: #606474;
+
+    --ex-bg-base: var(--bg);
+    --ex-bg-elevated: var(--surface);
+    --ex-bg-surface: var(--surface-alt);
+    --ex-bg-surface-hover: #ebecf1;
+    --ex-bg-sidebar: #ffffff;
+    --ex-btn-fill: rgba(27, 25, 56, 0.055);
+    --ex-btn-fill-hover: rgba(27, 25, 56, 0.09);
+    --ex-bg-surface-active: #e5e6ec;
+
+    --ex-border: var(--border);
+    --ex-border-header: var(--border-header);
+    --ex-border-button: var(--border-button);
+    --ex-border-strong: #a1a4b0;
+
+    --ex-text-primary: var(--text);
+    --ex-text-secondary: var(--body);
+    --ex-text-muted: var(--subtle);
+
+    --ex-primary: #d94321;
+    --ex-primary-hover: #bd341a;
+    --ex-primary-fg: #ffffff;
+    --ex-accent: #c33a1c;
+
+    --ex-success: #137658;
+    --ex-warning: #d97706;
+    --ex-danger: #dc2626;
+    --ex-info: #606474;
+
+    --ex-hairline: rgba(27, 25, 56, 0.07);
+    --ex-hairline-strong: rgba(27, 25, 56, 0.11);
+    --ex-highlight: 0 0 #0000;
+    --ex-highlight-strong: 0 0 #0000;
+    --ex-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.05);
+    --ex-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.05), 0 2px 6px -2px rgba(9, 9, 11, 0.06);
+    --ex-shadow-md: 0 8px 20px -6px rgba(9, 9, 11, 0.12), 0 2px 6px -2px rgba(9, 9, 11, 0.06);
+    --ex-shadow-lg: 0 28px 64px -16px rgba(9, 9, 11, 0.22), 0 10px 24px -10px rgba(9, 9, 11, 0.1);
+    --ex-surface-gradient: none;
+    --ex-chrome-gradient: none;
+    --ex-canvas-glow: none;
+    --ex-glass: rgba(255, 255, 255, 0.8);
+    --ex-overlay: rgba(27, 25, 56, 0.32);
+
+    --ex-focus: rgba(217, 83, 47, 0.8);
+    --ex-accent-soft: #ffede5;
+    --ex-accent-border: rgba(217, 83, 47, 0.45);
+
+    --ex-scrollbar: rgba(9, 9, 11, 0.14);
+    --ex-scrollbar-hover: rgba(9, 9, 11, 0.24);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f7f7f9;
+  --surface: #ffffff;
+  --surface-alt: #f0f1f5;
+  --border: #e4e5eb;
+  --border-header: #e4e5eb;
+  --border-button: #dadbe2;
+  --text: #20222e;
+  --body: #474b5b;
+  --muted: #606474;
+  /* Muted text: at least 4.5:1 on every light surface. */
+  --subtle: #606474;
+
+  --ex-bg-base: var(--bg);
+  --ex-bg-elevated: var(--surface);
+  --ex-bg-surface: var(--surface-alt);
+  --ex-bg-surface-hover: #ebecf1;
+  --ex-bg-sidebar: #ffffff;
+  --ex-btn-fill: rgba(27, 25, 56, 0.055);
+  --ex-btn-fill-hover: rgba(27, 25, 56, 0.09);
+  --ex-bg-surface-active: #e5e6ec;
+
+  --ex-border: var(--border);
+  --ex-border-header: var(--border-header);
+  --ex-border-button: var(--border-button);
+  --ex-border-strong: #a1a4b0;
+
+  --ex-text-primary: var(--text);
+  --ex-text-secondary: var(--body);
+  --ex-text-muted: var(--subtle);
+
+  --ex-primary: #d94321;
+  --ex-primary-hover: #bd341a;
+  --ex-primary-fg: #ffffff;
+  --ex-accent: #c33a1c;
+
+  --ex-success: #137658;
+  --ex-warning: #d97706;
+  --ex-danger: #dc2626;
+  --ex-info: #606474;
+
+  --ex-hairline: rgba(27, 25, 56, 0.07);
+  --ex-hairline-strong: rgba(27, 25, 56, 0.11);
+  --ex-highlight: 0 0 #0000;
+  --ex-highlight-strong: 0 0 #0000;
+  --ex-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.05);
+  --ex-shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.05), 0 2px 6px -2px rgba(9, 9, 11, 0.06);
+  --ex-shadow-md: 0 8px 20px -6px rgba(9, 9, 11, 0.12), 0 2px 6px -2px rgba(9, 9, 11, 0.06);
+  --ex-shadow-lg: 0 28px 64px -16px rgba(9, 9, 11, 0.22), 0 10px 24px -10px rgba(9, 9, 11, 0.1);
+  --ex-surface-gradient: none;
+  --ex-chrome-gradient: none;
+  --ex-canvas-glow: none;
+  --ex-glass: rgba(255, 255, 255, 0.8);
+  --ex-overlay: rgba(27, 25, 56, 0.32);
+
+  --ex-focus: rgba(217, 83, 47, 0.8);
+  --ex-accent-soft: #ffede5;
+  --ex-accent-border: rgba(217, 83, 47, 0.45);
+
+  --ex-scrollbar: rgba(9, 9, 11, 0.14);
+  --ex-scrollbar-hover: rgba(9, 9, 11, 0.24);
+}
+
+/**
+ * Type, rhythm & motion scale (theme-independent).
+ */
+:root {
+  /* Font sizes. These are the only sizes; styles.css writes no px font-size. */
+  --ex-fs-xs: 11px;   /* smallest: badges, keyboard hints, table meta */
+  --ex-fs-sm: 12px;   /* secondary text, labels, buttons */
+  --ex-fs-base: 13px; /* body and controls (the macOS default) */
+  --ex-fs-md: 14px;   /* emphasised body, card titles */
+  --ex-fs-lg: 16px;   /* section and dialog titles */
+  --ex-fs-xl: 20px;   /* page titles */
+  --ex-fs-2xl: 22px;  /* display numbers (storage total), large glyphs */
+  --ex-fs-3xl: 29px;  /* wizard result glyph */
+  --ex-fs-4xl: 32px;  /* drop-zone glyph */
+
+  --ex-lh-tight: 1.2;
+  --ex-lh-snug: 1.35;
+  --ex-lh-body: 1.5;
+
+  --ex-tracking-tighter: -0.025em;
+  --ex-tracking-tight: -0.012em;
+  --ex-tracking-wide: 0.02em;
+
+  --ex-control-h-xs: 22px;
+  --ex-control-h-sm: 26px;
+  --ex-control-h: 30px;
+  --ex-control-h-lg: 36px;
+
+  --ex-page-x: 28px;
+  --ex-page-x-compact: 20px;
+  --ex-card-pad: 14px;
+  --ex-card-pad-lg: 18px;
+
+  --ex-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ex-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ex-dur-fast: 120ms;
+  --ex-dur: 180ms;
+
+  /**
+     * Other names for the tokens above, which many component rules use. Keep them
+     * pointed at the canonical tokens so both themes stay in sync.
+     */
+  --text-primary: var(--ex-text-primary);
+  --text-secondary: var(--ex-text-secondary);
+  --text-tertiary: var(--ex-text-muted);
+  --surface-hover: var(--ex-bg-surface-hover);
+  --surface-active: var(--ex-bg-surface-active);
+  --surface-2: var(--ex-bg-surface);
+  --detail-bg: var(--ex-bg-surface-hover);
+  --border-strong: var(--ex-border-strong);
+  --green: var(--ex-success);
+  --yellow: var(--ex-warning);
+  --red: var(--ex-danger);
+  --green-dim: var(--ex-success-soft);
+  --yellow-dim: var(--ex-warning-soft);
+  --red-dim: var(--ex-danger-soft);
+}

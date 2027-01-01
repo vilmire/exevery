@@ -1,0 +1,3 @@
+import ExeveryMacShellApp
+
+ExeveryMacShellApp.main()
