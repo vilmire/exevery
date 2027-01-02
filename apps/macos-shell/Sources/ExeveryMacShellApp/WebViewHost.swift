@@ -143,6 +143,9 @@ final class WebViewHostViewController: NSViewController, WKNavigationDelegate, W
         let activateHandler = ShellWebActivateMessageHandler()
         userContentController.add(activateHandler, name: "exeveryActivate")
         userContentController.add(ShellWebDockProgressMessageHandler(), name: ShellDockProgress.handlerName)
+        let provider = parts.compactMap { $0 as? any ShellPermissionProvider }.first
+        userContentController.addScriptMessageHandler(ShellPermissionsMessageHandler(provider: provider),
+                                                       contentWorld: .page, name: "exeveryPermissions")
         parts.forEach { $0.configure(userContentController) }
         configuration.userContentController = userContentController
 

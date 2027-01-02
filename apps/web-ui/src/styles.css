@@ -1822,6 +1822,12 @@ select.installer-path-input,
 .storage-line { display: flex; justify-content: space-between; font-size: var(--ex-fs-base); }
 .storage-line-label { font-weight: 500; }
 .storage-line-note { margin-top: 4px; font-size: var(--ex-fs-sm); color: var(--subtle); }
+.permission-card { margin: 14px 16px 6px; padding: 12px 16px; background: var(--ex-bg-surface); border-radius: 12px; }
+.permission-card[hidden] { display: none; }
+.permission-card .system-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 0; border: 0; }
+.permission-card .danger-zone-help { margin: 2px 0 8px; }
+.permission-card .storage-split { padding: 0; border: 0; background: none; box-shadow: none; }
+
 /* A browser-link row: the app's name over its link addresses on the left, the
    state and its one button on the right, however many addresses there are. */
 .web-link-line { align-items: center; gap: 16px; padding: 8px 0; }
