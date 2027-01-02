@@ -97,7 +97,7 @@ try {
     modules.set(i+1,mod);
   }
   const [rules] = await state.loadstring(read('src/community/libraryRules.luau'),'library rules',true)(modules);
-  const {identities, artwork, clientCache, helpers, reporting, skipProgramIcons} = unpack(rules);
+  const {identities, artwork, publisherArtwork, clientCache, helpers, reporting, skipProgramIcons} = unpack(rules);
   const unique = (rows,key) => new Set(rows.map(r=>r[key])).size === rows.length;
   if (!unique(identities,'store') || !unique(artwork,'prefix')) throw Error('Duplicate library rule');
   for (const rule of identities) {
@@ -117,6 +117,13 @@ try {
       folders?.root,folders?.subfolder,catalog?.legacyFile,catalog?.root,catalog?.channel,catalog?.cache];
     paths.filter(p=>p!==undefined).forEach(checkPath);
   }
+  if (!unique(publisherArtwork, 'registration')) throw Error('Duplicate publisher artwork');
+  for (const {registration,url,sha256} of publisherArtwork) {
+    const source = new URL(url);
+    if (!/^[a-z0-9_-]+$/.test(registration) || !/^[a-f0-9]{64}$/.test(sha256) ||
+        source.protocol !== 'https:' || source.username || source.password || source.port || source.hash || source.search)
+      throw Error('Invalid publisher artwork');
+  }
   emit('src/app/launcherHelpers.json',helpers);
   const [library] = await state.loadstring(read(base+'launcher_library.luau'), 'stores', true)(shared,modules);
   const [projection] = await library.get('shell_policy')();
@@ -131,7 +138,7 @@ try {
     [...(client.folders ?? []), ...(client.paths ?? [])].forEach(checkPath);
   }
   [...shell.installed,...shell.indexes,...shell.search].forEach(path => checkPath(path.replace(/\/$/,'')));
-  emit('src/app/libraryRules.json',{identities,artwork,clientCache,shell,reporting,skipProgramIcons});
+  emit('src/app/libraryRules.json',{identities,artwork,publisherArtwork,clientCache,shell,reporting,skipProgramIcons});
   const [stores] = await library.get('store_identifiers')();
   emit('src/app/storeSlugs.json', stores.keys().sort());
   for (const id of list('../../profiles')) {

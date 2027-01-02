@@ -75,6 +75,38 @@
       "prefix": "gog-"
     }
   ],
+  "publisherArtwork": [
+    {
+      "registration": "nexon-106566",
+      "sha256": "1827e0073a641f5806be50241f079f283b726a7020472fd41b3beb1c46a9ecbd",
+      "url": "https://fco.vod.nexoncdn.co.kr/event/250515_no7_x8cvusnn56_cdn/screenshot/bg_screenshot_pc1.jpg"
+    },
+    {
+      "registration": "nexon-dnf",
+      "sha256": "7173a4928fb20a54c4e913326025f13fdeb19d3dc70418d8c1ae3d5af06b5664",
+      "url": "https://bbscdn.df.nexon.com/data6/commu/202611/a4cb45bb-41a0-d5bc-ceda-1a857036566e.jpg"
+    },
+    {
+      "registration": "purple-l1rmst_kor",
+      "sha256": "f05c9838201a44dbde8c1a65a4590e3f89c4dd1fa8c51ac3d1c40fec483ff43d",
+      "url": "https://assets.playnccdn.com/lineage/v1/img/meta/lineage_fb.jpg"
+    },
+    {
+      "registration": "bnet-s1",
+      "sha256": "476c0e29f943e242c5387b293ee4343a9080643e1dd23ce5216e25126d6159bf",
+      "url": "https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta6e7f3522c877e4a/6966ba926da530214d07b5da/og_image_scr.webp"
+    },
+    {
+      "registration": "stove-sgup-45",
+      "sha256": "ecf22e631c901d3ac91769f6444419b282249ed48f25aadb34b3c0df12e0bade",
+      "url": "https://newsroom.smilegate.com/s3/multi/artwork_110_%EC%B5%9C%ED%9B%84%EC%9D%98%EB%82%A0_01.jpg"
+    },
+    {
+      "registration": "stove-sgup-stove_epic7",
+      "sha256": "967da38b24ac0799179b1ac27e96860fc78ac47e6b3ea6151bb9935e151a7206",
+      "url": "https://static-pubcomm.onstove.com/live/epic7/brand/images/ko/ogtag_1200.jpg"
+    }
+  ],
   "clientCache": {
     "cache": "appcache/librarycache",
     "clients": [

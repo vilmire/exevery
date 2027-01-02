@@ -23,6 +23,7 @@ for _,v in {
 return {
     helpers=helpers, clientCache=cache,
     identities=selectRules("identity"), artwork=selectRules("artwork"),
+    publisherArtwork=selectRules("publisherArtwork"),
     skipProgramIcons=selectRules("skipProgramIcons"),
     reporting={stores=selectRules("reports"),products=selectRules("products",{
             {key="product:b8b16400c978435c8232fe203d4bb525", store="windows", id="dnf", title="던전앤파이터"},

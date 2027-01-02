@@ -110,4 +110,11 @@ recipe.runner={
     readyMarker="GameController initialization complete", startedGroup="[GameLaunchController]",
     startedMarkers={"LaunchBinary:","Pre-existing game session detected"},
 }
+recipe.view.publisherArtwork = {
+    {
+        registration="bnet-s1",
+        url="https://blz-contentstack-images.akamaized.net/v3/assets/blt9c12f249ac15c7ec/blta6e7f3522c877e4a/6966ba926da530214d07b5da/og_image_scr.webp",
+        sha256="476c0e29f943e242c5387b293ee4343a9080643e1dd23ce5216e25126d6159bf",
+    },
+}
 return recipe

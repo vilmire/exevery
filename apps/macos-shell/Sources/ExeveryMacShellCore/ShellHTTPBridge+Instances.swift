@@ -259,6 +259,10 @@ extension ShellHTTPBridge {
             if let revision = ShellTileEdit.artworkRevision(instanceURL) {
                 item["background_revision"] = (item["background_revision"] as? String ?? "") + "." + revision
             }
+            let launcherRecipe = instanceURL.appendingPathComponent("launcher-recipe.json")
+            if let revision = PictureCache.state(ofFileAt: launcherRecipe.path) {
+                item["background_revision"] = (item["background_revision"] as? String ?? "") + "." + revision
+            }
             let appearance = ShellAppAppearance.load(from: instanceURL)
             item["app_name_override"] = appearance.app.name
             item["environment_name"] = appearance.environmentName

@@ -30,7 +30,8 @@ extension ShellHTTPBridge {
             return jsonResponse(statusCode: 400, object: ["ok": false, "error": "invalid_instance_id"])
         }
         let prefix = URL(fileURLWithPath: Self.hostMetalPrefixPath(instanceURL: instanceURL), isDirectory: true)
-        let art = Self.registration(registrationID, instanceURL: instanceURL).flatMap(Self.scanArtwork)
+        let registration = Self.registration(registrationID, instanceURL: instanceURL)
+        let art = registration.flatMap(Self.scanArtwork)
         var match = art?[kind.rawValue].flatMap { Self.scanCandidate($0, prefix: prefix) }
         if kind == .cover || kind == .logo, ShellTileEdit.artworkRevision(instanceURL) != nil {
             let file = ShellTileEdit.artworkFile(instanceURL, id:registrationID, field:kind == .cover ? .cover : .logo)
@@ -42,8 +43,10 @@ extension ShellHTTPBridge {
             if form == .dataURL { object["data_url"] = icon.flatMap(pictures.dataURL) } else { object["picture"] = icon }
             return jsonResponse(statusCode: 200, object: object)
         }
+        let pinned = FileManager.default.fileExists(atPath: instanceURL.appendingPathComponent("launcher-recipe.json").path)
+        let view = pinned ? recipeView(instanceID) : nil
         let candidates = match.map { [$0] } ?? artworkCandidates(instanceURL: instanceURL, instanceID: instanceID,
-            registrationID: registrationID, kind: kind)
+            registrationID: registrationID, kind: kind, view: view)
         for candidate in candidates {
             var data: Data?
             var file: URL?
@@ -65,7 +68,27 @@ extension ShellHTTPBridge {
                 return jsonResponse(statusCode: 200, object: ["ok": true, "data_url": picture, "titled": titled])
             }
         }
+        if kind == .hero, let id = registrationID, registration != nil {
+            let rules = pinned ? view?.publisherArtwork : LibraryRules.bundled?.publisherArtwork
+            if let rule = rules?.first(where: { $0.registration == id }),
+               let name = publisherPicture(rule, card: form == .card) {
+                if form != .dataURL {
+                    return jsonResponse(statusCode: 200, object: ["ok": true, "picture": name])
+                }
+                if let url = pictures.dataURL(name) {
+                    return jsonResponse(statusCode: 200, object: ["ok": true, "data_url": url])
+                }
+            }
+        }
         return jsonResponse(statusCode: 200, object: ["ok": true])
+    }
+
+    private func publisherPicture(_ rule: LibraryRules.PublisherArtwork, card: Bool) -> String? {
+        let pixels = card ? LibraryPictureSize.cardPixels : LibraryPictureSize.largest(.hero)
+        return pictures.name(from: "publisher \(rule.sha256) \(pixels)") {
+            guard let data = PublisherArtworkDownload.image(rule) else { return nil }
+            return LibraryPictureSize.sized(data, pixels: pixels, type: .jpeg)
+        }
     }
 
     /// No larger than it is shown; what is small enough already stays as its launcher made it.
@@ -86,20 +109,19 @@ extension ShellHTTPBridge {
     private struct RecipeView: Decodable {
         let clientCache: LibraryRules.ClientCache
         let artwork: [LibraryRules.Artwork]
+        let publisherArtwork: [LibraryRules.PublisherArtwork]?
     }
 
     // Never deserialize paths from an unverified receipt or from a community script.
-    private func recipeView(_ dir: URL, _ id: String) -> RecipeView? {
-        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("launcher-recipe.json").path),
-              let data = try? executor.run(args: ["launcher-view", "--data-dir", config.context.dataDirectory, id])
+    private func recipeView(_ id: String) -> RecipeView? {
+        guard let data = try? executor.run(args: ["launcher-view", "--data-dir", config.context.dataDirectory, id])
         else { return nil }
         return try? JSONDecoder().decode(RecipeView.self, from: data)
     }
 
     private func artworkCandidates(instanceURL: URL, instanceID: String, registrationID: String?,
-                                   kind: LibraryArtworkKind) -> [LibraryArtworkSources.Candidate] {
+                                   kind: LibraryArtworkKind, view: RecipeView?) -> [LibraryArtworkSources.Candidate] {
         let prefix = URL(fileURLWithPath: Self.hostMetalPrefixPath(instanceURL: instanceURL), isDirectory: true)
-        let view = recipeView(instanceURL, instanceID)
         let cache = view?.clientCache ?? LibraryRules.bundled?.clientCache
         if let appID = cache.flatMap({ Self.steamAppID(registrationID ?? "", prefix: $0.prefix) })
             ?? features.lazy.compactMap({ $0.steamAppID(instanceID: instanceID) }).first {

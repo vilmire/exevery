@@ -10,4 +10,11 @@ end
 recipe.view={
     skipProgramIcons = {"purplelauncher.exe"},
 }
+recipe.view.publisherArtwork = {
+    {
+        registration="purple-l1rmst_kor",
+        url="https://assets.playnccdn.com/lineage/v1/img/meta/lineage_fb.jpg",
+        sha256="f05c9838201a44dbde8c1a65a4590e3f89c4dd1fa8c51ac3d1c40fec483ff43d",
+    },
+}
 return recipe

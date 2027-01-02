@@ -28,6 +28,9 @@ public struct LibraryRules: Decodable, Sendable {
         let catalog: Catalog?
         let folders: Folders?
     }
+    struct PublisherArtwork: Decodable, Sendable {
+        let registration, url, sha256: String
+    }
     struct ClientCache: Decodable, Sendable {
         let prefix, cache, macClient: String
         let clients: [String]
@@ -90,6 +93,7 @@ public struct LibraryRules: Decodable, Sendable {
     let clientCache: ClientCache
     let identities: [Identity]
     let artwork: [Artwork]
+    let publisherArtwork: [PublisherArtwork]?
     static let bundled = try? JSONDecoder().decode(Self.self, from: Data(PackageResources.libraryRules_json))
 
     static func artwork(for registration: String) -> Artwork? {
