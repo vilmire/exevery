@@ -375,6 +375,20 @@ function library.user_game_root(read,store)
     if home then return home.."Epic Games/" end
 end
 
+-- Protected storage is never a scan root. Only the host may check a game's
+-- installation marker, after the recipe has submitted the executable.
+function library.install_marker(store,path,userRoot)
+    if store~="epic-games" then return end
+    if path:sub(1,2):lower()=="c:" then
+        if not userRoot then return end
+        local folder=path:sub(#userRoot+1):match("^([^/]+)/")
+        if folder then return userRoot..folder.."/.egstore" end
+    else
+        local folder=path:match("^(%a:/Epic/[^/]+)/")
+        if folder then return folder.."/.egstore","manifest" end
+    end
+end
+
 function library.resolve_client(read)
     local active=library.user_client(read)
     if active then return active end

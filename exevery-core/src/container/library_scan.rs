@@ -16,7 +16,7 @@ struct Store {
     prefix: String,
     /// The link scheme a launcher the app knows answers to.
     scheme: Option<&'static str>,
-    bundled_epic: bool,
+    bundled: bool,
 }
 
 /// What a script asks for in the comment lines it starts with. Every recipe,
@@ -89,9 +89,9 @@ fn declared(source: &str) -> mlua::Result<Declared> {
                 name: name.into(),
                 prefix: known.map_or_else(|| format!("{name}-"), |k| k.prefix.clone()),
                 scheme: known.map(|k| k.scheme.as_str()),
-                bundled_epic: name == "epic-games"
-                    && crate::launcher_catalog::library_script(name)
-                        .is_some_and(|script| script.trim() == source.trim()),
+                bundled: known
+                    .and_then(|c| crate::launcher_catalog::library_script(&c.id))
+                    .is_some_and(|script| script.trim() == source.trim()),
             });
         } else if let Some(folder) = comment.strip_prefix("appdata:") {
             let folder = folder.trim().trim_end_matches('/');
@@ -110,6 +110,18 @@ pub(super) fn launcher_of(program: &str) -> Option<&'static str> {
         .iter()
         .find(|c| c.programs.iter().any(|p| p == program))
         .map(|c| c.id.as_str())
+        .or_else(|| {
+            crate::launcher_catalog::CATALOG
+                .as_array()?
+                .iter()
+                .find_map(|row| {
+                    let exe = row.get("detect")?.get("launcherExe")?.as_str()?;
+                    let id = row.get("id")?.as_str()?;
+                    (exe.eq_ignore_ascii_case(program)
+                        && crate::launcher_catalog::library_script(id).is_some())
+                    .then_some(id)
+                })
+        })
 }
 
 #[derive(Deserialize)]
@@ -357,20 +369,6 @@ fn local_file(roots: &[(String, PathBuf)], path: &str, reach: Reach) -> Option<P
     unlinked_path(roots, path)
 }
 
-/// Registry scans receive only the drives already allowed by the caller.
-pub(super) fn registered_program(roots: &[(String, PathBuf)], path: &str) -> bool {
-    local_file(
-        roots,
-        path,
-        Reach {
-            drives: true,
-            data: &[],
-        },
-    )
-    .and_then(|file| file.metadata().ok())
-    .is_some_and(|meta| meta.is_file() && meta.len() > 0)
-}
-
 fn unlinked_path(roots: &[(String, PathBuf)], path: &str) -> Option<PathBuf> {
     let file = installed_path(roots, path)?;
     let mut part = roots
@@ -505,51 +503,78 @@ fn custom_game(
     })
 }
 
-// A per-user game may be registered without exposing its directory to read.*.
-fn user_game(roots: &[(String, PathBuf)], path: &str, root: &str) -> bool {
-    if !well_formed(path)
-        || !path
-            .get(..root.len())
-            .is_some_and(|s| s.eq_ignore_ascii_case(root))
-    {
-        return false;
-    }
-    let Some((folder, _)) = path[root.len()..].split_once('/') else {
-        return false;
-    };
-    unlinked_path(roots, path)
-        .and_then(|p| p.metadata().ok())
-        .is_some_and(|meta| meta.is_file() && meta.len() > 0)
-        && unlinked_path(roots, &format!("{root}{folder}/.egstore")).is_some_and(|p| p.is_dir())
-}
-
-// The storage volume also contains the prefix, so it must stay out of
-// read.drives. Check only the sibling Epic library, without exposing file APIs.
-fn storage_epic_game(roots: &[(String, PathBuf)], path: &str) -> bool {
-    if !well_formed(path) || path[3..].split('/').any(private_name) {
+// The trusted Luau policy selects installation evidence. Untrusted code cannot
+// probe protected paths, enumerate their files, or choose a marker to look for.
+fn protected_install(
+    roots: &[(String, PathBuf)],
+    path: &str,
+    store: &Store,
+    user_root: Option<&str>,
+    drives: bool,
+) -> bool {
+    if !well_formed(path) {
         return false;
     }
     let letter = &path[..2];
-    if matches!(letter.to_ascii_uppercase().as_str(), "C:" | "Z:") {
-        return false;
+    if letter.eq_ignore_ascii_case("C:") {
+        let Some(root) = user_root else { return false };
+        if !path
+            .get(..root.len())
+            .is_some_and(|s| s.eq_ignore_ascii_case(root))
+        {
+            return false;
+        }
+    } else {
+        if !drives
+            || !store.bundled
+            || letter.eq_ignore_ascii_case("Z:")
+            || path[3..].split('/').any(private_name)
+        {
+            return false;
+        }
+        let Some((volume, c)) = drive_pair(roots, letter) else {
+            return false;
+        };
+        let library = volume.join("Exevery Library");
+        if !c.starts_with(&library)
+            || path[3..]
+                .split('/')
+                .next()
+                .is_some_and(|dir| dir.eq_ignore_ascii_case("Exevery Library"))
+        {
+            return false;
+        }
     }
-    let root = format!("{letter}/Epic/");
-    if !path.starts_with(&root) {
-        return false;
-    }
-    let Some((volume, c)) = drive_pair(roots, letter) else {
+    let (marker, extension): (Option<String>, Option<String>) =
+        super::launcher_library::call("install_marker", (store.name.as_str(), path, user_root));
+    let Some(marker) = marker.filter(|dir| {
+        well_formed(dir)
+            && dir.rsplit_once('/').is_some_and(|(parent, _)| {
+                path.get(..=parent.len()).is_some_and(|p| {
+                    p.ends_with('/') && p[..parent.len()].eq_ignore_ascii_case(parent)
+                })
+            })
+    }) else {
         return false;
     };
-    if !c.starts_with(volume.join("Exevery Library")) || !user_game(roots, path, &root) {
+    if !unlinked_path(roots, path)
+        .and_then(|file| file.metadata().ok())
+        .is_some_and(|m| m.is_file() && m.len() > 0)
+    {
         return false;
     }
-    let game = path[root.len()..].split('/').next().unwrap_or_default();
-    fs::read_dir(volume.join("Epic").join(game).join(".egstore")).is_ok_and(|entries| {
+    let Some(folder) = unlinked_path(roots, &marker).filter(|f| f.is_dir()) else {
+        return false;
+    };
+    let Some(extension) = extension else {
+        return true;
+    };
+    fs::read_dir(folder).is_ok_and(|entries| {
         entries.take(256).flatten().any(|entry| {
             entry
                 .path()
                 .extension()
-                .is_some_and(|ext| ext == "manifest")
+                .is_some_and(|ext| ext == extension.as_str())
                 && entry.metadata().is_ok_and(|m| m.is_file() && m.len() > 0)
         })
     })
@@ -579,8 +604,7 @@ fn store_game(
     }
     if !path.eq_ignore_ascii_case(&client_path)
         && !guest(roots, &path, reach)
-        && !user_root.is_some_and(|root| user_game(roots, &path, root))
-        && !(reach.drives && store.bundled_epic && storage_epic_game(roots, &path))
+        && !protected_install(roots, &path, store, user_root, reach.drives)
     {
         return Ok(None);
     }
@@ -916,6 +940,26 @@ pub(super) fn scan(
                 Ok(super::session::uri_handler_path(prefix, &s).map(|s| s.replace('\\', "/")))
             })?,
         )?;
+        let catalog = std::cell::OnceCell::<mlua::Value>::new();
+        let hives = &watch;
+        let registered = client_path.as_deref();
+        read.set(
+            "catalog",
+            scope.create_function(move |lua, (): ()| {
+                if let Some(rows) = catalog.get() {
+                    return Ok(rows.clone());
+                }
+                let rows = if let (Some(client), Some(store)) = (registered, store) {
+                    hives.borrow_mut().extend(["system.reg".into(), "user.reg".into()]);
+                    super::launcher_rules::catalog_rows(prefix, client, &store.name)
+                } else {
+                    Vec::new()
+                };
+                let rows = lua.to_value(&rows)?;
+                let _ = catalog.set(rows.clone());
+                Ok(rows)
+            })?,
+        )?;
         read.set(
             "sections",
             scope.create_function(|lua, (parents, expand): (Vec<String>, Option<bool>)| {
@@ -952,6 +996,13 @@ pub(super) fn scan(
                             }
                     })
                     .map(|r| r.id.clone()))
+            })?,
+        )?;
+        read.set(
+            "file",
+            scope.create_function(|_, p: String| {
+                Ok(within(&p)?.and_then(|f| f.metadata().ok())
+                    .is_some_and(|m| m.is_file() && m.len() > 0))
             })?,
         )?;
         read.set(

@@ -163,6 +163,20 @@ pub(super) fn discover(
     };
     if let Some(source) = source {
         found.prefix = Some("library-".into());
+        // Earlier catalog recipes saved a reference instead of embedding Luau.
+        // Resolve only the exact reference for this client, never a script body.
+        let source = own
+            .and_then(|id| {
+                let text = source.trim();
+                (text.strip_prefix("-- exevery-official-scan: ") == Some(id)
+                    || (text == "-- Games come from the launcher's registry record."
+                        && name
+                            .as_ref()
+                            .is_some_and(|program| rules.iter().any(|r| r.is_for(program)))))
+                .then(|| crate::launcher_catalog::library_script(id))
+                .flatten()
+            })
+            .unwrap_or(source);
         scan(source, &mut found)?;
         let mut ids = HashSet::new();
         anyhow::ensure!(
@@ -202,7 +216,8 @@ pub(super) fn discover(
         }
     }
     // A launcher known only by a registry record has no script to run.
-    if own.is_none()
+    if source.is_none()
+        && own.is_none()
         && found.games.is_empty()
         && let Some(name) = name.as_deref()
         && let Some(rule) = rules.iter().find(|r| r.is_for(name))

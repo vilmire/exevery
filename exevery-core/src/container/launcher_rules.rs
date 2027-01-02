@@ -1,11 +1,6 @@
-//! Launchers whose games a registry record describes, found by a rule rather
-//! than by code: the `detect` of an entry in the launcher catalog
-//! (bundled Luau), and any rule a user puts in
-//! `<data-dir>/launcher-rules/*.json` (one rule or a list, the same shape).
-//!
-//! A rule only reads. It starts a game in one of two ways, both through the
-//! launcher it names: the launcher itself, or a `scheme://` link the launcher
-//! registered as its own. File-backed catalogs are selected by the Luau scanner.
+//! A launcher's catalog declaration limits the registry values its Luau scan
+//! can read. Local rules in `<data-dir>/launcher-rules/*.json` also support
+//! launchers without a script.
 use super::*;
 use anyhow::ensure;
 
@@ -57,9 +52,6 @@ pub(super) struct Rule {
     label: Option<String>,
     folder: String,
     exe: String,
-    /// Some clients record a game under its uninstall key instead of the store.
-    #[serde(default)]
-    uninstall_client: Option<String>,
     /// `exe` is a file name in `folder`, possibly followed by arguments.
     #[serde(default)]
     exe_in_folder: bool,
@@ -115,16 +107,6 @@ fn valid_code(code: &str) -> bool {
 
 fn validate(rule: &Rule, builtin: bool) -> Result<()> {
     let exe = &rule.launcher_exe;
-    if let Some(client) = &rule.uninstall_client {
-        ensure!(
-            builtin
-                && matches!(rule.launch, Launch::OpenLauncher)
-                && plain(client, 64)
-                && !client.contains(['/', '\\', ':'])
-                && client.to_ascii_lowercase().ends_with(".exe"),
-            "invalid uninstall client"
-        );
-    }
     ensure!(
         plain(exe, 64) && !exe.contains(['/', '\\']) && exe.to_ascii_lowercase().ends_with(".exe"),
         "launcherExe must be a program's file name"
@@ -287,6 +269,37 @@ fn child<'a>(key: &'a str, parent: &str) -> Option<&'a str> {
     (p.eq_ignore_ascii_case(parent) && !name.is_empty() && name.len() <= 128).then_some(name)
 }
 
+/// Expose only the fields approved for the registered client. A recipe cannot
+/// select another client's hive or supply its own registry path.
+pub(super) fn catalog_rows(prefix: &Path, client: &str, store: &str) -> Vec<serde_json::Value> {
+    let Some(rule) = builtin()
+        .into_iter()
+        .find(|r| r.store == store && r.is_for(client))
+    else {
+        return Vec::new();
+    };
+    let file = match rule.hive {
+        Hive::User => "user.reg",
+        Hive::System => "system.reg",
+    };
+    let Ok(hive) = fs::read_to_string(prefix.join(file)) else {
+        return Vec::new();
+    };
+    let parent = rule.key.replace('\\', r"\\");
+    sections(&hive)
+        .filter_map(|(key, values)| {
+            let name = child(key, &parent)?;
+            Some(serde_json::json!({
+                "name": name,
+                "label": rule.label.as_deref().and_then(|k| value(values, k)),
+                "folder": value(values, &rule.folder)?,
+                "exe": value(values, &rule.exe)?,
+            }))
+        })
+        .take(4096)
+        .collect()
+}
+
 /// `bin.exe other.exe --arg` → `bin.exe`. Arguments from a registry string are
 /// never copied into a launch command.
 fn first_program(command: &str) -> Option<&str> {
@@ -434,54 +447,6 @@ pub(super) fn games(
             args: vec![],
             install_dir: Some(folder),
         });
-    }
-    if let Some(client) = &rule.uninstall_client {
-        for (name, values) in uninstall {
-            let (Some(folder), Some(command), Some(label)) = (
-                value(values, "Path"),
-                value(values, "UninstallString"),
-                value(values, "DisplayName"),
-            ) else {
-                continue;
-            };
-            let folder = folder.replace('\\', "/").trim_end_matches('/').to_owned();
-            let command = command.replace('\\', "/");
-            let Some((program, code)) = command.rsplit_once(" -uninstall?") else {
-                continue;
-            };
-            // The uninstall command is evidence only. Never run it or copy its arguments.
-            if !valid_code(code)
-                || !code.eq_ignore_ascii_case(&name)
-                || !program
-                    .trim_matches('"')
-                    .eq_ignore_ascii_case(&format!("{folder}/{client}"))
-                || !super::library_scan::registered_program(roots, &format!("{folder}/{client}"))
-                || !super::library_scan::registered_program(roots, &format!("{folder}/{code}.exe"))
-                || found.iter().any(|g| {
-                    g.install_dir
-                        .as_ref()
-                        .is_some_and(|p| p.eq_ignore_ascii_case(&folder))
-                })
-            {
-                continue;
-            }
-            let id = format!("{}{name}", rule.id_prefix());
-            if found.iter().any(|g| g.id.eq_ignore_ascii_case(&id)) {
-                continue;
-            }
-            found.push(DiscoveredContainerGame {
-                id,
-                label,
-                path: launcher.clone(),
-                store: rule.store.clone(),
-                store_app_id: rule.store_app_id.then_some(code.to_owned()),
-                steam_build_id: None,
-                epic_catalog_id: None,
-                launch_uri: None,
-                args: vec![],
-                install_dir: Some(folder),
-            });
-        }
     }
     found
 }
