@@ -90,7 +90,7 @@ class TaskManager {
       }
     };
     bar.oncontextmenu = event => {
-      if ((event.target as Element).closest('button, a, input, [data-tray-target]')) return;
+      if (event.defaultPrevented || (event.target as Element).closest('button, a, input, [data-tray-target], #sidebar-running')) return;
       event.preventDefault();
       this.toggle();
     };
