@@ -2,6 +2,18 @@ local library,profile_args = ...
 local recipe = {
     store="nexon", dpiUnaware={"NexonPlug.exe"}, programs={"nexonplug.exe"},
 }
+function recipe.artwork(read,id,icon,art,folder)
+    local filenames={["106566"]="fcpc.ico",dnf="dnf.exe"}
+    local name=filenames[(id or ""):lower()]
+    if not folder or not name then return end
+    local expected=(folder.."/"..name):lower()
+    for _,file in read.list(folder) do
+        if file:lower()==expected then
+            art.icon=file
+            return
+        end
+    end
+end
 recipe.view={}
 recipe.view.publisherArtwork = {
     {

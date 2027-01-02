@@ -526,10 +526,19 @@ extension ShellHTTPBridge {
         instanceURL: URL,
         prefixPath: String
     ) -> String? {
+        let artworkFile: URL? = storeIcon.flatMap { guest in
+            guard case .file(let file) = Self.scanCandidate(guest, prefix: URL(fileURLWithPath: prefixPath), instance: instanceURL)
+            else { return nil }
+            return file
+        }
         // `settled` is false while the game's own files have not been found.
         let lookup = { @Sendable [self] () -> (icon: String, settled: Bool) in
-            if let storeIcon, case .file(let file) = Self.scanCandidate(storeIcon, prefix: URL(fileURLWithPath: prefixPath)),
-               let icon = Self.localGameIcon(file) { return (icon, true) }
+            if let artworkFile {
+                let icon = artworkFile.pathExtension.lowercased() == "exe"
+                    ? Self.extractPEIconDataURL(fromExecutableAt: artworkFile.path)
+                    : Self.localGameIcon(artworkFile)
+                if let icon { return (icon, true) }
+            }
             if let installDir {
                 // A game can advertise the launcher's exe as DisplayIcon and
                 // ship its own standalone icon next to the version file.
@@ -576,11 +585,9 @@ extension ShellHTTPBridge {
             let icon = lookup().icon
             return icon.isEmpty ? nil : icon
         }
-        let iconStamp = storeIcon.flatMap { path -> String? in
-            guard case .file(let file) = Self.scanCandidate(path, prefix: URL(fileURLWithPath: prefixPath)) else { return nil }
-            return PictureCache.state(ofFileAt: file.path).map { String(describing: $0) }
-        }
-        let key = [instanceID, targetPath, installDir ?? "", storeIcon ?? "", iconStamp ?? ""].joined(separator: "\u{0}")
+        let iconStamp = artworkFile.flatMap { PictureCache.state(ofFileAt: $0.path) }
+        let key = [instanceID, targetPath, installDir ?? "", storeIcon ?? "", artworkFile?.path ?? "", iconStamp ?? ""]
+            .joined(separator: "\u{0}")
         Self.hostMetalSyncLock.lock()
         defer { Self.hostMetalSyncLock.unlock() }
         let cached = Self.registrationIconCache[key]

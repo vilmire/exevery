@@ -363,7 +363,7 @@ fn drive_pair(roots: &[(String, PathBuf)], letter: &str) -> Option<(PathBuf, Pat
 }
 
 /// Never expose a drive containing the environment to the scanner.
-fn public_drive(roots: &[(String, PathBuf)], letter: &str) -> bool {
+pub(super) fn public_drive(roots: &[(String, PathBuf)], letter: &str) -> bool {
     drive_pair(roots, letter).is_some_and(|(drive, own)| !own.starts_with(drive))
 }
 

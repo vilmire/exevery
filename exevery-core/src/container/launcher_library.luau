@@ -90,7 +90,7 @@ end
 function library.artwork(read,store,id,folder,icon)
     local art={}
     local recipe=stores[store]
-    if recipe and recipe.artwork then recipe.artwork(read,id,icon,art) end
+    if recipe and recipe.artwork then recipe.artwork(read,id,icon,art,folder) end
     if folder and not art.icon then
         local single
         for _,file in read.list(folder) do

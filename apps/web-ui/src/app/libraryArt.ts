@@ -2,7 +2,7 @@ import { appIconInnerHtml } from './iconsHtml';
 import { gameKey } from './gameShelf';
 import { type Wall, backgroundOf, peekBackground, readLibraryArt, wallOf, watchBackgrounds } from './background';
 import { isPictureUrl } from '../bridge/pictures';
-import { artOf, lightOf, titlePoster, toneForIcon, toneForTitle } from './tileArt';
+import { artOf, artworkKey, lightOf, titlePoster, toneForIcon, toneForTitle } from './tileArt';
 import type { ShelfItem } from './shelfItems';
 import type { AppEntry, AppState } from './state';
 
@@ -16,7 +16,8 @@ const elements = new WeakMap<AppState, Map<string, HTMLElement>>();
 function kept(state: AppState, place: Place, item: ShelfItem, make: () => HTMLElement): HTMLElement {
   let own = elements.get(state);
   if (!own) elements.set(state, own = new Map());
-  const key = `${place}:${item.key}:${item.stamp}:${item.title}`;
+  const edition = place === 'icon' ? item.stamp : artworkKey(item);
+  const key = `${place}:${item.key}:${edition}:${item.title}`;
   let element = own.get(key);
   if (!element) own.set(key, element = make());
   const previous = bindings.get(element);
@@ -172,7 +173,9 @@ export function artWall(state: AppState, item: ShelfItem, place: 'sheet' | 'bann
     element.className = 'art-wall';
     element.setAttribute('aria-hidden', 'true');
     if (place === 'banner') element.append(titlePoster(item.title));
-    watchBackgrounds(state, (key) => { if (key === item.key) void drawWall(state, item, element, true); });
+    watchBackgrounds(state, (key) => {
+      if (key === item.key && element.isConnected) void drawWall(state, item, element, true);
+    });
     return element;
   });
   // The page before this one still stands: a wall in it was open already.

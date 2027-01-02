@@ -32,7 +32,20 @@ extension ShellHTTPBridge {
         let prefix = URL(fileURLWithPath: Self.hostMetalPrefixPath(instanceURL: instanceURL), isDirectory: true)
         let registration = Self.registration(registrationID, instanceURL: instanceURL)
         let art = registration.flatMap(Self.scanArtwork)
-        var match = art?[kind.rawValue].flatMap { Self.scanCandidate($0, prefix: prefix) }
+        var match = art?[kind.rawValue].flatMap { Self.scanCandidate($0, prefix: prefix, instance: instanceURL) }
+        if kind == .icon, case .file(let file) = match, file.pathExtension.lowercased() == "exe" {
+            let icon = largestIcon(ofExecutable: file.path)
+            if let icon {
+                if form == .dataURL {
+                    if let url = pictures.dataURL(icon) {
+                        return jsonResponse(statusCode: 200, object: ["ok": true, "data_url": url])
+                    }
+                } else {
+                    return jsonResponse(statusCode: 200, object: ["ok": true, "picture": icon])
+                }
+            }
+            match = nil
+        }
         if kind == .cover || kind == .logo, ShellTileEdit.artworkRevision(instanceURL) != nil {
             let file = ShellTileEdit.artworkFile(instanceURL, id:registrationID, field:kind == .cover ? .cover : .logo)
             if let bytes = LibraryArtworkSources.contents(file, maximum:Self.artworkMaximumBytes) { match = .data(bytes) }
@@ -143,16 +156,46 @@ extension ShellHTTPBridge {
         return (row["launch_override"] as? [String:Any])?["artwork"] as? [String:String]
     }
 
-    static func scanCandidate(_ path: String, prefix: URL) -> LibraryArtworkSources.Candidate? {
+    static func scanCandidate(_ path: String, prefix: URL, instance: URL? = nil) -> LibraryArtworkSources.Candidate? {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.first?.lowercased() == "c:", parts.count > 1,
+        guard let letter = parts.first?.lowercased(), letter.count == 2, letter.last == ":",
+              let code = letter.utf8.first, (97...121).contains(code), parts.count > 1,
               !parts.dropFirst().contains(where: { $0.isEmpty || $0 == "." || $0 == ".." || $0.contains(":") || $0.contains("\\") })
         else { return nil }
-        let drive = prefix.appendingPathComponent("drive_c").resolvingSymlinksInPath()
+        let ownDrive = prefix.appendingPathComponent("drive_c").resolvingSymlinksInPath()
+        let drive: URL
+        if letter == "c:" {
+            drive = ownDrive
+        } else {
+            guard let instance, Self.scanDriveAccess(instance),
+                  !parts.dropFirst().contains(where: { ["users", "windows", "drive_c"].contains($0.lowercased()) })
+            else { return nil }
+            let link = prefix.appendingPathComponent("dosdevices").appendingPathComponent(letter)
+            guard (try? link.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true else { return nil }
+            drive = link.resolvingSymlinksInPath().standardizedFileURL
+            let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path
+            let hostPath = drive.path
+            guard hostPath != "/", !home.hasPrefix(hostPath + "/"), home != hostPath,
+                  !ownDrive.path.hasPrefix(hostPath + "/"), ownDrive.path != hostPath else { return nil }
+        }
         let url = drive.appendingPathComponent(parts.dropFirst().joined(separator: "/"))
         guard url.resolvingSymlinksInPath().path == url.path,
               (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return nil }
         return .file(url)
+    }
+
+    static func scanDriveAccess(_ instance: URL) -> Bool {
+        func read(_ file: String) -> [String: Any]? {
+            guard let data = LibraryArtworkSources.contents(instance.appendingPathComponent(file), maximum: 64 * 1024)
+            else { return nil }
+            return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        }
+        guard let record = read("instance.json"), let scan = read("library-scan.json"),
+              let created = record["created_at"] as? String,
+              record["instance_id"] as? String == instance.lastPathComponent,
+              scan["instance_id"] as? String == instance.lastPathComponent,
+              scan["created_at"] as? String == created else { return false }
+        return scan["drives"] as? Bool == true
     }
 
     static func registration(_ id: String?, instanceURL: URL) -> [String: Any]? {

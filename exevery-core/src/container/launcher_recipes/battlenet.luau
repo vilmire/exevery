@@ -110,6 +110,17 @@ recipe.runner={
     readyMarker="GameController initialization complete", startedGroup="[GameLaunchController]",
     startedMarkers={"LaunchBinary:","Pre-existing game session detected"},
 }
+function recipe.artwork(read,id,icon,art,folder)
+    if not folder or (id or ""):lower()~="s1" then return end
+    for _,arch in {"x86_64","x86"} do
+        for _,file in read.list(folder.."/"..arch) do
+            if file:lower()==(folder.."/"..arch.."/starcraft.exe"):lower() then
+                art.icon=file
+                return
+            end
+        end
+    end
+end
 recipe.view.publisherArtwork = {
     {
         registration="bnet-s1",

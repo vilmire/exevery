@@ -424,6 +424,14 @@ pub(super) fn discover(
             .collect();
         found.games = super::launcher_rules::games(rule, prefix, &allowed, client);
     }
+    let artwork_roots: Vec<_> = roots
+        .iter()
+        .filter(|(letter, _)| {
+            letter.eq_ignore_ascii_case("C:")
+                || (drives && super::library_scan::public_drive(roots, letter))
+        })
+        .cloned()
+        .collect();
     let output = RefCell::new(found);
     with_vm(|lua| {
         lua.scope(|scope| {
@@ -432,8 +440,8 @@ pub(super) fn discover(
                 "list",
                 scope.create_function(|_, p: String| {
                     output.borrow_mut().watch_files.push(p.clone());
-                    let entries =
-                        super::scan::installed_path(roots, &p).and_then(|d| fs::read_dir(d).ok());
+                    let entries = super::scan::installed_path(&artwork_roots, &p)
+                        .and_then(|d| fs::read_dir(d).ok());
                     Ok(entries
                         .into_iter()
                         .flatten()
@@ -466,7 +474,8 @@ pub(super) fn discover(
                         icon,
                     ),
                 )?;
-                images.retain(|_, path| super::scan::installed_file(roots, path).is_some());
+                images
+                    .retain(|_, path| super::scan::installed_file(&artwork_roots, path).is_some());
                 if let Some(icon) = images.get("icon") {
                     output
                         .borrow_mut()
