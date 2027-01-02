@@ -369,6 +369,18 @@ fn local_file(roots: &[(String, PathBuf)], path: &str, reach: Reach) -> Option<P
     unlinked_path(roots, path)
 }
 
+/// The caller supplies only mounted drives permitted for this scan. Local
+/// rules do not declare any of the per-user folders available to recipes.
+pub(super) fn public_file_size(roots: &[(String, PathBuf)], path: &str) -> Option<u64> {
+    let reach = Reach {
+        drives: true,
+        data: &[],
+    };
+    let file = local_file(roots, &path.replace('\\', "/"), reach)?;
+    let meta = file.metadata().ok()?;
+    meta.is_file().then_some(meta.len())
+}
+
 fn unlinked_path(roots: &[(String, PathBuf)], path: &str) -> Option<PathBuf> {
     let file = installed_path(roots, path)?;
     let mut part = roots
@@ -609,14 +621,13 @@ fn store_game(
         return Ok(None);
     }
     let named: Option<String> = row.raw_get("install_dir")?;
-    let dir = named.clone().filter(|p| guest(roots, p, reach));
+    let dir = named.filter(|p| guest(roots, p, reach));
     let preset = super::launcher_library::preset(&store.name, "", false)
         .map(|p| p.args)
         .unwrap_or_default();
-    let folder = named
-        .as_ref()
-        .filter(|d| well_formed(d))
-        .map(|d| format!("/path={}", d.replace('/', "\\")));
+    let folder = dir.as_deref().and_then(|d| {
+        super::launcher_library::call::<Option<String>>("folder_argument", (store.name.as_str(), d))
+    });
     let args = arguments(row, |arg| {
         plain_argument(arg, b"/")
             || preset.iter().any(|a| a == arg)

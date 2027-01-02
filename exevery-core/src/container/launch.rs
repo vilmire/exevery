@@ -328,6 +328,14 @@ pub(super) fn select_launch_runtime_for_line(
     Ok(Some(dir))
 }
 
+fn installed_client(prefix: &Path, reg: &ExecutableRegistration) -> Option<String> {
+    super::launcher_library::resolve(
+        prefix,
+        "installed_client",
+        (&*reg.id, registration_uri(reg)),
+    )
+}
+
 fn client_command(client: String, id: String, reg: &ExecutableRegistration) -> Vec<String> {
     let mut args: Vec<String> = super::launcher_library::call("client_command", (client, id));
     args.extend(client_game_args(reg));
@@ -341,7 +349,7 @@ fn session_command(
     prefix: &Path,
 ) -> Result<(&'static str, Vec<String>)> {
     if uses_client(reg) && !client_game_args(reg).is_empty() {
-        let client = super::scan::installed_client_in(&prefix.join("drive_c"))
+        let client = installed_client(prefix, reg)
             .context("An installed launcher is needed to pass launch arguments")?;
         let id = client_game_id(reg).context("Missing launcher game ID")?;
         return Ok(("--forward-exec", client_command(client, id, reg)));
@@ -1136,7 +1144,7 @@ pub fn cmd_container_launch_with_documents(
         resolve_host_metal_executable_path(data_dir, &inst_dir, &prefix_dir, &selected_reg.path);
     let direct_exe_exists = resolved_selected_exe.is_some();
 
-    let installed_client = super::scan::installed_client_in(&prefix_dir.join("drive_c"));
+    let installed_client = installed_client(&prefix_dir, &selected_reg);
     let mut resolved_working_dir: Option<PathBuf> = None;
     let mut wine_args: Vec<String> = Vec::new();
     let route = store_launch_route(&selected_reg, installed_client.is_some(), direct_exe_exists);

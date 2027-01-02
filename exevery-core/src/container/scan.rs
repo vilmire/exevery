@@ -70,19 +70,11 @@ pub(super) fn launcher_recorded_game_executables(prefix_dir: &Path) -> Vec<Strin
             }
         }
     }
-    let drive_c = prefix_dir.join("drive_c");
-    if let Ok(bytes) = fs::read(drive_c.join(library::call::<String>("product_path", ()))) {
-        for install in parse_product_records(&bytes) {
-            let uid = install.uid.to_ascii_lowercase();
-            if !library::call::<bool>("battle_product", (uid, &*install.product_code)) {
-                continue;
-            }
-            let Some(dir) = map_win_path_in_prefix(prefix_dir, &install.install_path) else {
-                continue;
-            };
-            if seen.insert(dir.clone()) {
-                push_folder_game_executables(dir, &mut from_folders, &mut found);
-            }
+    for path in library::resolve::<Vec<String>>(prefix_dir, "extra_game_folders", ()) {
+        if let Some(dir) = map_win_path_in_prefix(prefix_dir, &path)
+            && seen.insert(dir.clone())
+        {
+            push_folder_game_executables(dir, &mut from_folders, &mut found);
         }
     }
     found
@@ -249,31 +241,6 @@ pub(super) fn installed_path(roots: &[(String, PathBuf)], path: &str) -> Option<
         .then_some(candidate)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub(super) struct ProductInstall {
-    uid: String,
-    product_code: String,
-    install_path: String,
-}
-
-pub(super) fn parse_product_records(bytes: &[u8]) -> Vec<ProductInstall> {
-    library::products(bytes)
-}
-
-pub(super) fn installed_client_in(drive_c: &Path) -> Option<String> {
-    library::call::<Vec<String>>("client_paths", ())
-        .into_iter()
-        .find(|rel| drive_c.join(rel).is_file())
-        .map(|rel| format!("C:/{rel}"))
-}
-
-/// A Steam game the scan registered (`steam-<appid>`), not the Steam client.
-pub(crate) fn is_numbered_game(reg: &ExecutableRegistration) -> bool {
-    reg.source == RegistrationSource::AutoDiscovered
-        && !reg.is_user_choice()
-        && library::call::<bool>("is_numbered", &*reg.id)
-}
-
 /// Read existing registration paths without rescanning or repairing a launcher.
 pub(crate) fn registered_game_storage_dirs(
     instance_dir: &Path,
@@ -292,11 +259,13 @@ pub(crate) fn registered_game_storage_dirs(
                 .as_ref()
                 .and_then(|entry| entry.install_dir.clone())
                 .or_else(|| {
-                    if !is_numbered_game(registration) {
+                    if registration.source != RegistrationSource::AutoDiscovered
+                        || registration.is_user_choice()
+                    {
                         return None;
                     }
                     let path = registration.path.replace('\\', "/");
-                    library::call("install_folder", path)
+                    library::call("install_folder", (&*registration.id, path))
                 })?;
             let normalized = install.replace('\\', "/");
             let (drive, relative) = normalized.split_once(":/")?;

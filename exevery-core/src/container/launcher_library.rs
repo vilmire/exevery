@@ -65,6 +65,45 @@ pub(super) fn resolve<T: FromLuaMulti>(prefix: &Path, name: &str, args: impl Int
                     Ok(())
                 })?,
             )?;
+            probes.set(
+                "fields",
+                lua.create_function(super::library_scan::protobuf)?,
+            )?;
+            probes.set(
+                "bytes",
+                scope.create_function(|lua, path: String| {
+                    super::scan::installed_file(&roots, &path)
+                        .and_then(|p| super::catalog_readers::read_bounded(&p, 8 << 20))
+                        .map(|bytes| lua.create_string(bytes))
+                        .transpose()
+                })?,
+            )?;
+            probes.set(
+                "user_value_present",
+                scope.create_function(|_, (key, name): (String, String)| {
+                    let Ok(hive) = fs::read_to_string(prefix.join("user.reg")) else {
+                        return Ok(None);
+                    };
+                    let key = key.replace('\\', r"\\");
+                    let field = format!("\"{name}\"");
+                    let mut active = false;
+                    for line in hive.lines().map(str::trim) {
+                        if line.starts_with('[') {
+                            active = line
+                                .strip_prefix('[')
+                                .and_then(|s| s.split_once(']'))
+                                .is_some_and(|(k, _)| k.eq_ignore_ascii_case(&key));
+                        } else if active
+                            && line
+                                .split_once('=')
+                                .is_some_and(|(k, _)| k.trim().eq_ignore_ascii_case(&field))
+                        {
+                            return Ok(Some(true));
+                        }
+                    }
+                    Ok(Some(false))
+                })?,
+            )?;
             let library: Table = lua.named_registry_value("library")?;
             let mut values = args.into_lua_multi(lua)?;
             values.push_front(mlua::Value::Table(probes));
@@ -74,21 +113,43 @@ pub(super) fn resolve<T: FromLuaMulti>(prefix: &Path, name: &str, args: impl Int
     })
 }
 
-pub(super) fn products(data: &[u8]) -> Vec<super::scan::ProductInstall> {
+pub(super) fn registry_games(
+    prefix: &Path,
+    roots: &[(String, PathBuf)],
+    rule: &super::launcher_rules::Rule,
+    client: Option<&str>,
+) -> Vec<DiscoveredContainerGame> {
+    type Query = (String, Vec<String>, BTreeMap<String, String>);
     VM.with(|lua| {
-        let library: Table = lua.named_registry_value("library").ok()?;
-        let rows = library
-            .call_function(
-                "products",
-                (
-                    lua.create_string(data).ok()?,
-                    lua.create_function(super::library_scan::protobuf).ok()?,
-                ),
-            )
-            .ok()?;
-        lua.from_value(rows).ok()
+        lua.scope(|scope| {
+            let read = lua.create_table()?;
+            read.set(
+                "rows",
+                scope.create_function(|lua, (hive, parents, columns): Query| {
+                    lua.to_value(&super::launcher_rules::rows(
+                        prefix, &hive, parents, columns,
+                    ))
+                })?,
+            )?;
+            read.set(
+                "owner",
+                scope.create_function(|_, scheme: String| {
+                    Ok(super::session::uri_handler_path(prefix, &scheme))
+                })?,
+            )?;
+            read.set(
+                "size",
+                scope.create_function(|_, path: String| {
+                    Ok(super::library_scan::public_file_size(roots, &path))
+                })?,
+            )?;
+            let library: Table = lua.named_registry_value("library")?;
+            let rows =
+                library.call_function("registry_games", (read, lua.to_value(rule)?, client))?;
+            lua.from_value(rows)
+        })
     })
-    .unwrap_or_default()
+    .expect("bundled registry scan")
 }
 
 #[derive(Deserialize)]
@@ -226,7 +287,12 @@ pub(super) fn discover(
             .watch_files
             .extend(["user.reg".into(), "system.reg".into()]);
         found.prefix = Some(rule.id_prefix().into());
-        found.games = super::launcher_rules::games(rule, prefix, roots, client);
+        let allowed: Vec<_> = roots
+            .iter()
+            .filter(|(d, _)| drives || d.eq_ignore_ascii_case("C:"))
+            .cloned()
+            .collect();
+        found.games = super::launcher_rules::games(rule, prefix, &allowed, client);
     }
     let output = RefCell::new(found);
     VM.with(|lua| {

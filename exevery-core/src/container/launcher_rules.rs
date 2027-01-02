@@ -9,14 +9,14 @@ const USER_RULES_DIR: &str = "launcher-rules";
 const MAX_USER_FILES: usize = 64;
 const MAX_USER_FILE_BYTES: u64 = 64 * 1024;
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum Hive {
     System,
     User,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum Code {
     /// The record's own key name.
@@ -26,7 +26,7 @@ enum Code {
     UninstallArgument(String),
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 enum Launch {
     /// The launcher opens; the user starts the game there.
@@ -35,7 +35,7 @@ enum Launch {
     Uri(String),
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct Rule {
     /// The launcher's program, a file name.
@@ -96,13 +96,6 @@ fn file_name(path: &str) -> &str {
 
 fn plain(s: &str, max: usize) -> bool {
     !s.is_empty() && s.len() <= max && !s.chars().any(|c| c.is_control() || c == '"')
-}
-
-fn valid_code(code: &str) -> bool {
-    (1..=96).contains(&code.len())
-        && code
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
 }
 
 fn validate(rule: &Rule, builtin: bool) -> Result<()> {
@@ -271,182 +264,68 @@ fn child<'a>(key: &'a str, parent: &str) -> Option<&'a str> {
 
 /// Expose only the fields approved for the registered client. A recipe cannot
 /// select another client's hive or supply its own registry path.
-pub(super) fn catalog_rows(prefix: &Path, client: &str, store: &str) -> Vec<serde_json::Value> {
+pub(super) fn catalog_rows(
+    prefix: &Path,
+    client: &str,
+    store: &str,
+) -> Vec<BTreeMap<String, String>> {
     let Some(rule) = builtin()
         .into_iter()
         .find(|r| r.store == store && r.is_for(client))
     else {
         return Vec::new();
     };
-    let file = match rule.hive {
-        Hive::User => "user.reg",
-        Hive::System => "system.reg",
+    let hive = match rule.hive {
+        Hive::User => "user",
+        Hive::System => "system",
     };
-    let Ok(hive) = fs::read_to_string(prefix.join(file)) else {
-        return Vec::new();
+    let mut columns = BTreeMap::from([("folder".into(), rule.folder), ("exe".into(), rule.exe)]);
+    if let Some(label) = rule.label {
+        columns.insert("label".into(), label);
+    }
+    rows(prefix, hive, vec![rule.key], columns)
+        .into_iter()
+        .filter(|row| row.contains_key("folder") && row.contains_key("exe"))
+        .collect()
+}
+
+/// Only the bundled rule interpreter can choose fields. Community scans use
+/// catalog_rows, which checks the client and the declared store first.
+pub(super) fn rows(
+    prefix: &Path,
+    hive: &str,
+    parents: Vec<String>,
+    columns: BTreeMap<String, String>,
+) -> Vec<BTreeMap<String, String>> {
+    let file = match hive {
+        "user" => "user.reg",
+        "system" => "system.reg",
+        _ => return vec![],
     };
-    let parent = rule.key.replace('\\', r"\\");
-    sections(&hive)
+    let Ok(text) = fs::read_to_string(prefix.join(file)) else {
+        return vec![];
+    };
+    let parents: Vec<_> = parents.iter().map(|p| p.replace('\\', r"\\")).collect();
+    sections(&text)
         .filter_map(|(key, values)| {
-            let name = child(key, &parent)?;
-            Some(serde_json::json!({
-                "name": name,
-                "label": rule.label.as_deref().and_then(|k| value(values, k)),
-                "folder": value(values, &rule.folder)?,
-                "exe": value(values, &rule.exe)?,
-            }))
+            let name = parents.iter().find_map(|parent| child(key, parent))?;
+            let mut row = BTreeMap::from([("name".to_string(), name.to_owned())]);
+            for (field, key) in &columns {
+                if let Some(v) = value(values, key) {
+                    row.insert(field.clone(), v);
+                }
+            }
+            Some(row)
         })
         .take(4096)
         .collect()
 }
 
-/// `bin.exe other.exe --arg` → `bin.exe`. Arguments from a registry string are
-/// never copied into a launch command.
-fn first_program(command: &str) -> Option<&str> {
-    let command = command.trim_start().trim_start_matches('"');
-    let end = command.to_ascii_lowercase().find(".exe")? + 4;
-    (end == command.len() || command[end..].starts_with([' ', '"'])).then(|| &command[..end])
-}
-
-fn uninstall_entries(system: &str) -> BTreeMap<String, &str> {
-    let mut found = BTreeMap::new();
-    for (key, values) in sections(system) {
-        let name = child(
-            key,
-            r"Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
-        )
-        .or_else(|| {
-            child(
-                key,
-                r"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
-            )
-        });
-        if let Some(name) = name {
-            found.insert(name.to_ascii_lowercase(), values);
-        }
-    }
-    found
-}
-
-fn argument_after(command: &str, arg: &str) -> Option<String> {
-    let lower = command.to_ascii_lowercase();
-    let start = lower.find(&format!(" {}", arg.to_ascii_lowercase()))? + 1 + arg.len();
-    let code: String = command[start..]
-        .chars()
-        .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'))
-        .collect();
-    valid_code(&code).then_some(code)
-}
-
-/// The games a rule finds. `client` is the environment's own launcher, which
-/// a rule that opens the launcher needs.
 pub(super) fn games(
     rule: &Rule,
     prefix: &Path,
     roots: &[(String, PathBuf)],
     client: Option<&ExecutableRegistration>,
 ) -> Vec<DiscoveredContainerGame> {
-    let launcher = match &rule.launch {
-        Launch::OpenLauncher => match client {
-            Some(c) if rule.is_for(&c.path) && installed_file(roots, &c.path).is_some() => {
-                c.path.clone()
-            }
-            _ => return vec![],
-        },
-        Launch::Uri(template) => {
-            let scheme = template.split_once("://").map_or("", |(s, _)| s);
-            match super::session::uri_handler_path(prefix, scheme) {
-                Some(h) if rule.is_for(&h) && installed_file(roots, &h).is_some() => h,
-                _ => return vec![],
-            }
-        }
-    };
-    let hive_file = match rule.hive {
-        Hive::System => "system.reg",
-        Hive::User => "user.reg",
-    };
-    let Ok(hive) = fs::read_to_string(prefix.join(hive_file)) else {
-        return vec![];
-    };
-    let system;
-    let uninstall = match rule.code {
-        Code::UninstallArgument(_) => uninstall_entries(match rule.hive {
-            Hive::System => &hive,
-            Hive::User => {
-                system = fs::read_to_string(prefix.join("system.reg")).unwrap_or_default();
-                &system
-            }
-        }),
-        Code::Key => BTreeMap::new(),
-    };
-    let parent = rule.key.replace('\\', r"\\");
-    let mut found: Vec<DiscoveredContainerGame> = Vec::new();
-    for (key, values) in sections(&hive) {
-        let Some(name) = child(key, &parent) else {
-            continue;
-        };
-        let entry = uninstall.get(&name.to_ascii_lowercase());
-        let code = match &rule.code {
-            Code::Key => Some(name.to_string()).filter(|c| valid_code(c)),
-            Code::UninstallArgument(arg) => entry
-                .and_then(|values| value(values, "UninstallString"))
-                .and_then(|c| argument_after(&c, arg)),
-        };
-        let Some(code) = code else {
-            continue;
-        };
-        let label = match &rule.label {
-            Some(v) => value(values, v),
-            None => entry
-                .and_then(|values| value(values, "DisplayName"))
-                .or_else(|| Some(name.to_string())),
-        };
-        let (Some(label), Some(folder), Some(exe)) =
-            (label, value(values, &rule.folder), value(values, &rule.exe))
-        else {
-            continue;
-        };
-        let folder = folder.replace('\\', "/").trim_end_matches('/').to_string();
-        let exe = exe.replace('\\', "/");
-        let path = if rule.exe_in_folder {
-            match first_program(&exe) {
-                Some(program) => format!("{folder}/{program}"),
-                None => continue,
-            }
-        } else {
-            exe
-        };
-        // Launchers can register themselves or reserve an empty file before downloading.
-        if rule.is_for(&path)
-            || !installed_file(roots, &path)
-                .and_then(|file| file.metadata().ok())
-                .is_some_and(|meta| meta.len() > 0)
-        {
-            continue;
-        }
-        let id = rule
-            .id
-            .replace("{codeLower}", &code.to_ascii_lowercase())
-            .replace("{code}", &code);
-        if found.iter().any(|g| g.id == id) {
-            continue;
-        }
-        let (path, launch_uri) = match &rule.launch {
-            Launch::OpenLauncher => (launcher.clone(), None),
-            Launch::Uri(template) => (path, Some(template.replace("{code}", &code))),
-        };
-        found.push(DiscoveredContainerGame {
-            id,
-            label,
-            path,
-            store: rule.store.clone(),
-            store_app_id: rule.store_app_id.then(|| code.clone()),
-            steam_build_id: None,
-            epic_catalog_id: None,
-            launch_uri,
-            args: vec![],
-            install_dir: Some(folder),
-        });
-    }
-    found
+    super::launcher_library::registry_games(prefix, roots, rule, client.map(|c| c.path.as_str()))
 }

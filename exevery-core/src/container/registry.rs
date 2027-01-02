@@ -293,34 +293,6 @@ fn wine_browser_command(browser: Option<&str>) -> String {
     }
 }
 
-// Epic's per-user launcher embeds WebView2, whose newer compositor loses the GPU
-// process here until the browser exits. Wine's Windows 7 view selects a
-// presentation path that works, for the helper alone. An explicit winecfg choice
-// and prefixes without that launcher are left as they are.
-fn needs_webview2_version_default(prefix: &Path) -> bool {
-    if super::launcher_library::resolve::<Option<String>>(prefix, "user_client", ()).is_none() {
-        return false;
-    }
-    let Ok(hive) = fs::read_to_string(prefix.join("user.reg")) else {
-        return false;
-    };
-    let mut in_helper = false;
-    for line in hive.lines().map(str::trim) {
-        if line.starts_with('[') {
-            in_helper = line.split_once(']').is_some_and(|(key, _)| {
-                key.eq_ignore_ascii_case(r"[Software\\Wine\\AppDefaults\\msedgewebview2.exe")
-            });
-        } else if in_helper
-            && line
-                .split_once('=')
-                .is_some_and(|(key, _)| key.trim().eq_ignore_ascii_case("\"Version\""))
-        {
-            return false;
-        }
-    }
-    true
-}
-
 /// Writes `<prefix>/.exevery-runtime-links/host-metal-compat.reg`:
 /// 1. Mac Driver, Direct3D, launcher, crash dialog and controller settings.
 /// 2. CJK fonts: `Wine\Fonts\Replacements` and `FontSubstitutes`.
@@ -411,9 +383,10 @@ pub(super) fn write_host_metal_compat_reg(
     reg.push_str("[HKEY_CURRENT_USER\\Software\\Wine\\Drivers]\r\n");
     reg.push_str("\"Audio\"=\"coreaudio\"\r\n\r\n");
 
-    reg.push_str(&super::launcher_library::call::<String>(
+    reg.push_str(&super::launcher_library::resolve::<String>(
+        prefix_dir,
         "registry",
-        needs_webview2_version_default(prefix_dir),
+        (),
     ));
 
     reg.push_str(

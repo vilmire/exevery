@@ -146,7 +146,8 @@ end
 function library.relative_game(path)
     if path:lower():sub(1,#common)==common then return path:sub(#common+1) end
 end
-function library.install_folder(path)
+function library.install_folder(id,path)
+    if not id:match("^steam%-%d+$") then return end
     local _,last=path:lower():find("/"..common,1,true)
     local slash=last and path:find("/",last+1,true)
     if slash then return path:sub(1,slash-1) end
@@ -176,30 +177,102 @@ function library.artwork(read,store,id,folder,icon)
     return art
 end
 
-function library.product_path()
-    return "ProgramData/Battle.net/Agent/product.db"
+function library.installed_client(read,id,uri)
+    if not library.uses_client(id,uri) then return end
+    for _,folder in {"Program Files (x86)","Program Files"} do
+        local path="C:/"..folder.."/Steam/steam.exe"
+        if read.file(path) then return path end
+    end
 end
-function library.client_paths()
-    return {"Program Files (x86)/Steam/steam.exe","Program Files/Steam/steam.exe"}
+
+-- Interpret local declarative rules as data. Commands from a registry
+-- record supply identifiers only, never arguments for an executable.
+local function first_program(command)
+    local text=command:gsub('^%s*"?','')
+    local _,last=text:lower():find(".exe",1,true)
+    if last and (last==#text or text:sub(last+1,last+1):match('[ "]')) then
+        return text:sub(1,last)
+    end
 end
-function library.products(data,fields)
-    local products={}
-    for _,entry in fields(data or "",1) do
+
+function library.registry_games(read,rule,client)
+    local template=type(rule.launch)=="table" and rule.launch.uri
+    local function launcher(path)
+        return path and path:match("[^/\\]+$") and path:match("[^/\\]+$"):lower()==rule.launcherExe:lower()
+    end
+    if template then client=read.owner(template:match("^([^:]+):")) end
+    if not launcher(client) or not read.size(client) then return {} end
+    local lookup={}
+    local argument=type(rule.code)=="table" and rule.code.uninstallArgument
+    if argument then
+        for _,entry in read.rows("system",{
+            [[Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall]],
+            [[Software\Microsoft\Windows\CurrentVersion\Uninstall]]
+        },{command="UninstallString",title="DisplayName"}) do
+            lookup[entry.name:lower()]=entry
+        end
+    end
+    local fields={folder=rule.folder,exe=rule.exe}
+    if type(rule.label)=="string" then fields.title=rule.label end
+    local games,seen={},{}
+    for _,row in read.rows(rule.hive,{rule.key},fields) do
+        if not row.folder or not row.exe then continue end
+        local entry=lookup[row.name:lower()]
+        local code=row.name
+        if argument then
+            local command=entry and entry.command
+            if not command then continue end
+            local _,last=command:lower():find(" "..argument:lower(),1,true)
+            code=last and command:sub(last+1):match("^[%w_%-]+")
+        end
+        if not code or #code>96 or not code:match("^[%w_%-]+$") then continue end
+        local title=row.title
+        if not fields.title then title=(entry and entry.title) or row.name end
+        if not title then continue end
+        local folder=row.folder:gsub("\\","/"):gsub("/+$","")
+        local path=row.exe:gsub("\\","/")
+        if rule.exeInFolder then
+            local exe=first_program(path)
+            if not exe then continue end
+            path=folder.."/"..exe
+        end
+        if launcher(path) or (read.size(path) or 0)==0 then continue end
+        local id=rule.id:gsub("{codeLower}",code:lower()):gsub("{code}",code)
+        if seen[id] then continue end
+        seen[id]=true
+        table.insert(games,{id=id,label=title,store=rule.store,install_dir=folder,
+            path=if template then path else client,
+            launch_uri=if template then template:gsub("{code}",code) else nil,
+            store_app_id=if rule.storeAppId then code else nil})
+    end
+    return games
+end
+
+-- A registration may name only the client. Include the executable folders
+-- recorded by the launcher when choosing per-game driver settings.
+function library.extra_game_folders(read)
+    local data=read.bytes("C:/ProgramData/Battle.net/Agent/product.db")
+    local folders={}
+    if not data then return folders end
+    local fields=read.fields
+    for _,entry in fields(data,1) do
         local uid=fields(entry,1)[1]
-        local code=fields(entry,2)[1] or ""
+        local code=fields(entry,2)[1]
         local settings=fields(entry,3)[1]
         local dir=settings and fields(settings,1)[1]
-        if uid and dir then table.insert(products,{uid=uid,product_code=code,install_path=dir}) end
+        if not uid or not dir or not code or code=="" or not utf8.len(dir) then continue end
+        uid=uid:lower()
+        if uid~="agent" and uid~="battle.net" and uid~="bts" then table.insert(folders,dir) end
     end
-    return products
+    return folders
 end
 
 local programs = {pro="Pro", hsb="WTCG", wtcg="WTCG", fen="Fen", fenris="Fen", hero="Hero", wow="WoW"}
 function library.program(code)
     return programs[string.lower(code)] or string.upper(code)
 end
-function library.battle_product(uid, code)
-    return code~="" and uid~="agent" and uid~="battle.net" and uid~="bts"
+function library.folder_argument(store,folder)
+    if store=="gog" then return "/path="..folder:gsub("/","\\") end
 end
 function library.matches(id,uri,store)
     if store=="steam" then
@@ -250,9 +323,6 @@ end
 function library.is_client(id,path)
     return id=="epic-launcher" or path:match("epicgameslauncher%.exe$")~=nil
 end
-function library.is_numbered(id)
-    return id:match("^steam%-%d+$")~=nil
-end
 function library.identity(uri)
     local lower=uri:lower()
     local app=lower:match("^steam://rungameid/(%d+)[/?]") or lower:match("^steam://rungameid/(%d+)$")
@@ -275,7 +345,11 @@ function library.repair(id,path)
 end
 
 -- Applied only to the named programs. Preserve an explicit user version.
-function library.registry(webview)
+function library.registry(read)
+    -- Only the per-user client needs the older WebView2 compositor.
+    -- Keep an explicit Wine version and leave an unreadable hive alone.
+    local webview=library.user_client(read) and
+        read.user_value_present([[Software\Wine\AppDefaults\msedgewebview2.exe]],"Version")==false
     local entries=[=[
 [HKEY_CURRENT_USER\Software\Wine\AppDefaults\Battle.net.exe]
 "LargeAddressAware"=dword:00000001
