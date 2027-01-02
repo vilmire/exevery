@@ -17,9 +17,13 @@ export function confirmDotnet(source: HTMLButtonElement, instance: AppInstance, 
   return confirmOperation(source, title, trText('Microsoft .NET Framework 넣기'), scope, valid, false);
 }
 
+// A menu disappears on selection. Its button on the tile stays mounted for focus
+// and refresh checks, but the confirmation must avoid the original click.
+export type ReviewSource = HTMLButtonElement | {button: HTMLButtonElement; rect: DOMRect};
+
 /** A separate decision belongs to the visible view and installation that requested it. */
 export function reviewOperation(
-  state: AppState, source: HTMLButtonElement, id: string, action: string, warning: string, scope?: string,
+  state: AppState, source: ReviewSource, id: string, action: string, warning: string, scope?: string,
   extraValid: () => boolean = () => true,
 ): Promise<boolean> {
   const entry = () => state.entries.find(item => item.instance?.instance_id === id);
@@ -53,9 +57,10 @@ export function deferDuringReview(root: HTMLElement, repaint: () => void): boole
 
 /** The trigger can never double as approval. Only the separate dialog may authorize the action. */
 export function confirmOperation(
-  source: HTMLButtonElement, heading: string, action: string, warning: string, current: () => boolean = () => true,
+  origin: ReviewSource, heading: string, action: string, warning: string, current: () => boolean = () => true,
   destructive = true, required?: { box: HTMLElement; input: HTMLInputElement },
 ): Promise<boolean> {
+  const source = origin instanceof HTMLButtonElement ? origin : origin.button;
   const valid = () => source.isConnected && !source.disabled && current();
   if (!valid() || document.querySelector('.operation-review[open]')) return Promise.resolve(false);
 
@@ -137,7 +142,7 @@ export function confirmOperation(
       if (check()) finish(true);
     };
     document.body.append(dialog);
-    const trigger = source.getBoundingClientRect();
+    const trigger = origin instanceof HTMLButtonElement ? origin.getBoundingClientRect() : origin.rect;
     dialog.showModal();
     // A second click can have detail=1 if a different control appears under the pointer.
     const confirm = accept.getBoundingClientRect();

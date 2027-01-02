@@ -201,6 +201,13 @@ export function isRunningEntry(entry: AppEntry): boolean {
   return phase === 'opening' || phase === 'ready';
 }
 
+// Removing a library tile must never remove a launcher or a sibling program.
+export function isStandaloneApp(entry: AppEntry): boolean {
+  const inst = entry.instance;
+  return inst?.profile_slug === 'raw-onboarding' && resolveAppArchetype(entry.app, inst) === 'general-app'
+    && inst.registrations?.length === 1 && inst.registrations[0].id === inst.primary_registration_id;
+}
+
 export function environmentInUse(state: AppState, entry: AppEntry): boolean {
   const inst = entry.instance;
   return !!state.driveDeleting || isInstallInProgress(entry) || isRunningEntry(entry) ||

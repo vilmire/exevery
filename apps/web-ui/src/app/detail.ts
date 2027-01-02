@@ -72,6 +72,7 @@ import {
   environmentName,
   instanceBadgeLabel,
   environmentInUse,
+  isStandaloneApp,
   isInstallInProgress,
   isRunningEntry,
   isRuntimeReady,
@@ -89,7 +90,7 @@ import {
 } from './appModel';
 import { belongsToLibrary, libraryIssue } from './externalDrives';
 import { refreshExternalDrives, refreshStateFromBridge, refreshWebLinks } from './sync';
-import { renderWebLinksSection } from './systemPage';
+import { deleteScope, renderWebLinksSection } from './systemPage';
 import {
   attachProfileInstallerDropZone,
   chooseProfileInstallerFile,
@@ -1177,7 +1178,7 @@ export function renderDetail(state: AppState, entry: AppEntry, root: HTMLElement
     uninstallB.addEventListener('click', () => doUninstall(state, entry, root, uninstallB, feedback));
     const dangerHelp = document.createElement('div');
     dangerHelp.className = 'danger-zone-help';
-    dangerHelp.textContent = 'Uninstall deletes this app instance. The catalog entry stays available so you can reinstall later.';
+    dangerHelp.textContent = deleteScope(state, instance.instance_id);
     dangerZone.append(dangerLabel, dangerHelp, uninstallB);
 
     body.append(banner, feedback);
@@ -1451,7 +1452,7 @@ export function renderDetail(state: AppState, entry: AppEntry, root: HTMLElement
       // These repeat the banner in the words support asks for.
       advancedBody.append(statsWrap);
     }
-    advancedBody.append(dangerZone);
+    (isStandaloneApp(entry) ? body : advancedBody).append(dangerZone);
   } else {
     const desc = document.createElement('div');
     desc.style.cssText = 'font-size:var(--ex-fs-base);color:var(--text-secondary);line-height:1.6;margin-bottom:16px';

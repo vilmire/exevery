@@ -1512,23 +1512,32 @@ function wireShareChange(host: HTMLElement, state: AppState, root: HTMLElement, 
   });
 }
 
+function hasMovedDrive(state: AppState, instanceId: string): boolean {
+  return state.entries.some(e => e.instance?.instance_id === instanceId && e.instance.prefix_path_override)
+    || !!state.runtimeMetrics?.disk.instances?.some(i => i.instance_id === instanceId && i.has_external_prefix);
+}
+
 /** Estimated app space from the last metrics report. Moved prefixes live on a separate volume. */
 export function reclaimableBytes(state: AppState, instanceId: string): number | undefined {
   const instance = state.runtimeMetrics?.disk.instances?.find((inst) => inst.instance_id === instanceId);
-  if (!instance || instance.has_external_prefix || state.entries.some(e =>
-    e.instance?.instance_id === instanceId && e.instance.prefix_path_override)) return undefined;
+  if (!instance || hasMovedDrive(state, instanceId)) return undefined;
   return instance.exclusive_bytes ?? instance.reclaimable_bytes;
+}
+
+export function deleteScope(state: AppState, instanceId: string): string {
+  return trText(hasMovedDrive(state, instanceId)
+    ? 'Files in this app’s Exevery folder, including games and saves, will be deleted. The moved C: drive will be kept.'
+    : 'This deletes the entire C: drive, including games and saves stored on it.');
 }
 
 export function deleteConfirmMessage(state: AppState, instanceId: string, name: string): string {
   const bytes = reclaimableBytes(state, instanceId);
   const inst = state.entries.find((entry) => entry.instance?.instance_id === instanceId)?.instance;
-  const external = !!inst?.prefix_path_override || state.runtimeMetrics?.disk.instances?.some((i) => i.instance_id === instanceId && i.has_external_prefix);
   const programs = registeredPrograms(inst);
-  const scope = trText(external ? 'Moved C: drive files stay on disk. This removes the environment from Exevery.' : 'This deletes the entire C: drive, including games and saves stored on it.');
+  const scope = deleteScope(state, instanceId);
   const names = programs ? ' ' + programs : '';
   const base = name + ' · ' + scope + names;
-  return !external && bytes !== undefined ? `${base} ${t().confirm.freesSpace(formatBytes(bytes))}` : base;
+  return bytes !== undefined ? `${base} ${t().confirm.freesSpace(formatBytes(bytes))}` : base;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { deferredProfile } from './launcherPolicy';
-import { reviewOperation } from './operationReview';
+import { reviewOperation, type ReviewSource } from './operationReview';
 import { lifecycleGuard, lifecycleKey } from './lifecycleGuard';
 import { observer } from './observers';
 import { access } from './access';
@@ -125,16 +125,17 @@ export async function doCleanup(state: AppState, entry: AppEntry, btn: HTMLButto
   }
 }
 
-export async function doUninstall(state: AppState, entry: AppEntry, root: HTMLElement, btn: HTMLButtonElement, fb: HTMLElement): Promise<void> {
+export async function doUninstall(state: AppState, entry: AppEntry, root: HTMLElement, source: ReviewSource, fb?: HTMLElement): Promise<void> {
   if (!entry.instance) return;
   const instance = entry.instance;
   const instanceId = instance.instance_id;
   const warning = deleteConfirmMessage(state, instanceId, instance.environment_name || instance.display_name || instanceId);
-  if (!await reviewOperation(state, btn, instanceId, t().confirm.deleteCompletely, warning)) return;
+  if (!await reviewOperation(state, source, instanceId, t().confirm.deleteCompletely, warning)) return;
+  const btn = source instanceof HTMLButtonElement ? source : source.button;
   btn.disabled = true;
-  btn.textContent = 'Uninstalling…';
+  if (fb) btn.textContent = 'Uninstalling…';
   entry.actionFeedback = { message: 'Uninstall started…', cls: '' };
-  setFeedback(fb, entry.actionFeedback.message);
+  if (fb) setFeedback(fb, entry.actionFeedback.message);
   const estimatedRemovedBytes = reclaimableBytes(state, instanceId);
   try {
     state.driveDeleting = instanceId;
@@ -149,6 +150,7 @@ export async function doUninstall(state: AppState, entry: AppEntry, root: HTMLEl
         message: 'Uninstall completed, but the app still appears installed. Refresh and try again.',
         cls: 'is-error'
       };
+      if (!fb) showToast(entry.actionFeedback.message, 'error');
     } else {
       forgetGameData(state, instanceId);
       entry.instance = undefined;
@@ -176,8 +178,10 @@ export async function doUninstall(state: AppState, entry: AppEntry, root: HTMLEl
   } catch (error) {
     entry.actionFeedback = { message: actionFailedMessage('Uninstall', error), cls: 'is-error' };
     btn.disabled = false;
-    btn.textContent = 'Uninstall';
-    setFeedback(fb, entry.actionFeedback.message, entry.actionFeedback.cls);
+    if (fb) {
+      btn.textContent = trText('Uninstall');
+      setFeedback(fb, entry.actionFeedback.message, entry.actionFeedback.cls);
+    } else showToast(entry.actionFeedback.message, 'error');
   } finally {
     state.driveDeleting = undefined;
   }

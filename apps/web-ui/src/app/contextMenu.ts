@@ -5,8 +5,9 @@ import { focusableIn, topModal } from '../runtime/dialogFocus';
 import { type AppEntry, type AppState } from './state';
 import { actionFailedMessage, esc } from './uiKit';
 import { canScanLibrary, scanGames } from './gameScan';
-import { resolveAppArchetype, isInstallInProgress, isRunningEntry, isRuntimeReady, localizedAppName } from './appModel';
-import { doOpen } from './lifecycle';
+import { environmentInUse, isStandaloneApp, resolveAppArchetype, isInstallInProgress, isRunningEntry, isRuntimeReady, localizedAppName } from './appModel';
+import { gameShelf } from './gameShelf';
+import { doOpen, doUninstall } from './lifecycle';
 import { libraryKind } from './libraryKind';
 import { launchedGame, launchStage } from './launchedGame';
 import { appParts } from './parts';
@@ -158,6 +159,7 @@ export function showTileContextMenu(
   const showScan = !subGame && resolveAppArchetype(entry.app, inst) === 'game-launcher'
     && !isInstallInProgress(entry) && ['installed', 'running', 'stopped'].includes(inst.status)
     && canScanLibrary(state, inst);
+  const standalone = !subGame && isStandaloneApp(entry) && !environmentInUse(state, entry);
   const blockedBy = !quits && subGame && active?.registration;
   menu.innerHTML = `
     ${canLaunch ? `<button type="button" class="tile-context-item" data-ctx-action="launch">${esc(trText('실행'))}</button>
@@ -169,10 +171,15 @@ export function showTileContextMenu(
     <div class="tile-context-sep"></div>
     ${category?.toggle ? `<button type="button" class="tile-context-item" data-ctx-action="category">${esc(trText(category.kind === 'apps' ? 'Show as game' : 'Show as app'))}</button>` : ''}
     <button type="button" class="tile-context-item" data-ctx-action="details">${esc(trText('앱 상세 정보'))}</button>
+    ${standalone ? `<div class="tile-context-sep"></div>
+    <button type="button" class="tile-context-item" data-ctx-action="hide">${esc(trText('Hide and keep files'))}</button>
+    <button type="button" class="tile-context-item is-destructive" data-ctx-action="uninstall">${esc(trText('Delete app and data'))}…</button>` : ''}
     ${quits ? `<div class="tile-context-sep"></div>
     <button type="button" class="tile-context-item" data-ctx-action="stop">${esc(trText('Quit'))}</button>` : ''}
   `;
 
+  // Include every file action in keyboard navigation and the measured menu size.
+  wireAppFileActions(menu, state, entry, root, subGame, () => closeMenu());
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', subGame?.regLabel || localizedAppName(entry.app, inst));
   const buttons = [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
@@ -245,7 +252,24 @@ export function showTileContextMenu(
     category?.toggle?.();
     render(root, state);
   });
-  wireAppFileActions(menu, state, entry, root, subGame, closeMenu);
+  const standaloneEntry = () => {
+    const live = state.entries.find(item => item.instance?.instance_id === inst.instance_id);
+    return live && isStandaloneApp(live) && !environmentInUse(state, live) ? live : undefined;
+  };
+  menu.querySelector('[data-ctx-action="hide"]')?.addEventListener('click', () => {
+    closeMenu();
+    if (!standaloneEntry()) return;
+    gameShelf(state).setHidden(inst.instance_id, true);
+    state.libraryDetailOpen = false;
+    render(root, state);
+  });
+  const remove = menu.querySelector<HTMLButtonElement>('[data-ctx-action="uninstall"]');
+  remove?.addEventListener('click', () => {
+    const rect = remove.getBoundingClientRect();
+    closeMenu();
+    const live = standaloneEntry();
+    if (live && opener instanceof HTMLButtonElement) void doUninstall(state, live, root, {button: opener, rect});
+  });
   menu.querySelector('[data-ctx-action="scan-games"]')?.addEventListener('click', () => {
     closeMenu();
     if (opener.isConnected) opener.focus({preventScroll:true});

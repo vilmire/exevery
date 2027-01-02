@@ -86,17 +86,17 @@ export const PHRASES_ENVIRONMENTS: Record<string, PhraseEntry> = {
     "pt-BR": "Toda a unidade C: deste ambiente será excluída, incluindo os jogos e dados salvos nela.",
     "ru": "Весь диск C: этой среды будет удалён вместе с играми и сохранениями на нём.",
   },
-  "Moved C: drive files stay on disk. This removes the environment from Exevery.": {
-    "en": "Moved C: drive files stay on disk. This removes the environment from Exevery.",
-    "ko": "이 환경은 Exevery에서 삭제되며 다른 위치로 옮긴 C: 드라이브 파일은 그대로 남습니다.",
-    "ja": "環境を Exevery から削除します。移動した C: ドライブのファイルは残ります。",
-    "zh-Hans": "此环境将从 Exevery 中移除。已移至其他位置的 C: 盘文件会保留。",
-    "zh-Hant": "此環境將從 Exevery 移除。已移至其他位置的 C: 磁碟機檔案會保留。",
-    "de": "Die Umgebung wird aus Exevery entfernt. Die verschobenen Dateien von C: bleiben erhalten.",
-    "fr": "L’environnement sera retiré d’Exevery. Les fichiers déplacés du lecteur C: seront conservés.",
-    "es": "Se eliminará el entorno de Exevery. Se conservarán los archivos trasladados de la unidad C:.",
-    "pt-BR": "O ambiente será removido do Exevery. Os arquivos movidos da unidade C: serão mantidos.",
-    "ru": "Среда будет удалена из Exevery. Перенесённые файлы диска C: останутся на месте.",
+  "Files in this app’s Exevery folder, including games and saves, will be deleted. The moved C: drive will be kept.": {
+    "en": "Files in this app’s Exevery folder, including games and saves, will be deleted. The moved C: drive will be kept.",
+    "ko": "Exevery가 이 앱의 폴더에 보관하는 게임과 세이브를 포함한 모든 파일이 삭제됩니다. 다른 위치로 옮긴 C: 드라이브는 그대로 남습니다.",
+    "ja": "Exevery 内のこのアプリのフォルダにあるゲームやセーブデータを含むすべてのファイルを削除します。移動した C: ドライブは残ります。",
+    "zh-Hans": "此应用在 Exevery 文件夹中的所有文件（包括游戏和存档）都将删除。已移至其他位置的 C: 盘将保留。",
+    "zh-Hant": "此 App 在 Exevery 資料夾中的所有檔案（包括遊戲和存檔）都會刪除。已移至其他位置的 C: 磁碟機將保留。",
+    "de": "Alle Dateien im Exevery-Ordner dieser App werden gelöscht, auch Spiele und Spielstände. Das verschobene Laufwerk C: bleibt erhalten.",
+    "fr": "Tous les fichiers du dossier Exevery de cette app seront supprimés, y compris les jeux et les sauvegardes. Le lecteur C: déplacé sera conservé.",
+    "es": "Se eliminarán todos los archivos de la carpeta de esta app en Exevery, incluidos los juegos y las partidas guardadas. Se conservará la unidad C: trasladada.",
+    "pt-BR": "Todos os arquivos da pasta deste app no Exevery serão excluídos, incluindo jogos e dados salvos. A unidade C: movida será mantida.",
+    "ru": "Все файлы в папке этого приложения в Exevery, включая игры и сохранения, будут удалены. Перенесённый диск C: сохранится.",
   },
   // Convenience & Container Page
   '설치 폴더': {
