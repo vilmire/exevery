@@ -1218,7 +1218,7 @@ pub fn program_rules(
     }
     if config.high_dpi {
         compatdb_rules = with_every_program_field(&compatdb_rules, ARM64_FEX_DECLARED_DPI_FIELD);
-        for exe in &super::launcher_library::POLICY.dpi_unaware {
+        for exe in &super::launcher_library::policy(|p| p.dpi_unaware.clone()) {
             compatdb_rules = with_program_field(&compatdb_rules, exe, "dpi_aware=false");
         }
     }

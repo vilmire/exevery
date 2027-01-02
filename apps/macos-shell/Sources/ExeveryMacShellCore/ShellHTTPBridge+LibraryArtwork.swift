@@ -83,21 +83,36 @@ extension ShellHTTPBridge {
         }
     }
 
+    private struct RecipeView: Decodable {
+        let clientCache: LibraryRules.ClientCache
+        let artwork: [LibraryRules.Artwork]
+    }
+
+    // Never deserialize paths from an unverified receipt or from a community script.
+    private func recipeView(_ dir: URL, _ id: String) -> RecipeView? {
+        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("launcher-recipe.json").path),
+              let data = try? executor.run(args: ["launcher-view", "--data-dir", config.context.dataDirectory, id])
+        else { return nil }
+        return try? JSONDecoder().decode(RecipeView.self, from: data)
+    }
+
     private func artworkCandidates(instanceURL: URL, instanceID: String, registrationID: String?,
                                    kind: LibraryArtworkKind) -> [LibraryArtworkSources.Candidate] {
         let prefix = URL(fileURLWithPath: Self.hostMetalPrefixPath(instanceURL: instanceURL), isDirectory: true)
-        if let appID = Self.steamAppID(registrationID: registrationID)
+        let view = recipeView(instanceURL, instanceID)
+        let cache = view?.clientCache ?? LibraryRules.bundled?.clientCache
+        if let appID = cache.flatMap({ Self.steamAppID(registrationID ?? "", prefix: $0.prefix) })
             ?? features.lazy.compactMap({ $0.steamAppID(instanceID: instanceID) }).first {
-            guard let rule = LibraryRules.bundled?.clientCache else { return [] }
+            guard let rule = cache else { return [] }
             let drive = prefix.appendingPathComponent("drive_c")
             let clients = rule.clients.map { drive.appendingPathComponent($0) }
                 // The Mac's own Steam keeps the same pictures.
                 + [FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(rule.macClient)]
-            return clients.flatMap { Self.steamArtwork(client: $0, appID: appID, kind: kind) }.map { .file($0) }
+            return clients.flatMap { Self.steamArtwork(client: $0, appID: appID, kind: kind, rule: rule) }.map { .file($0) }
         }
         guard let registrationID, let registration = Self.registration(registrationID, instanceURL: instanceURL) else { return [] }
         let launch = registration["launch_override"] as? [String: Any]
-        return LibraryArtworkSources(prefix: prefix).candidates(.init(
+        return LibraryArtworkSources(prefix: prefix, selectedRules: view?.artwork).candidates(.init(
             registrationID: registrationID, storeAppID: launch?["store_app_id"] as? String,
             catalogID: launch?["epic_catalog_id"] as? String), kind: kind)
     }
@@ -143,6 +158,10 @@ extension ShellHTTPBridge {
     /// `<appid>/<name>` and `<appid>/<hash>/<name>` (now, one folder per upload).
     public static func steamArtwork(client: URL, appID: String, kind: LibraryArtworkKind) -> [URL] {
         guard let rule = LibraryRules.bundled?.clientCache else { return [] }
+        return steamArtwork(client: client, appID: appID, kind: kind, rule: rule)
+    }
+
+    private static func steamArtwork(client: URL, appID: String, kind: LibraryArtworkKind, rule: LibraryRules.ClientCache) -> [URL] {
         let cache = client.appendingPathComponent(rule.cache, isDirectory: true)
         let own = cache.appendingPathComponent(appID, isDirectory: true)
         let modified: (URL) -> Date = {

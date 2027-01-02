@@ -699,6 +699,10 @@ fn create(
     let _action = crate::instance::InstanceActionLock::acquire(instance_dir, instance_id)
         .map_err(|e| anyhow::anyhow!("{}: {e:#}", metal_instance_control::INSTANCE_RUNNING))?;
     crate::instance::check_reviewed_instance(instance_dir, instance_id, review)?;
+    let _scope = crate::container::launcher_library::enter(
+        instance_dir,
+        &crate::instance::read_instance(instance_dir)?,
+    )?;
     let prefix = instance_prefix(instance_dir)?;
     let _guard = metal_instance_control::snapshot_guard(instance_dir, &prefix, false)?;
     let history = &History::open(instance_dir)?;
@@ -847,6 +851,10 @@ fn restore(
     );
     let snap_meta = history.read_meta(&snap_dir)?;
     let record = crate::instance::read_instance(instance_dir)?;
+    let _scope = crate::container::launcher_library::enter(
+        instance_dir,
+        &crate::instance::read_instance(instance_dir)?,
+    )?;
     let prefix = instance_prefix(instance_dir)?;
     // Refuse before anything changes; then retire the finished runner record,
     // which is bound to the inode this restore replaces.
@@ -1018,6 +1026,10 @@ pub(crate) fn auto_snapshot(instance_dir: &Path, reason: &str, opts: &Options) -
         return AutoOutcome::Skipped("not an app instance".into());
     }
     let outcome = (|| -> Result<String> {
+        let _scope = crate::container::launcher_library::enter(
+            instance_dir,
+            &crate::instance::read_instance(instance_dir)?,
+        )?;
         let prefix = instance_prefix(instance_dir)?;
         let _guard = metal_instance_control::snapshot_guard(instance_dir, &prefix, false)?;
         let history = &History::open(instance_dir)?;

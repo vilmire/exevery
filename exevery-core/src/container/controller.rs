@@ -254,7 +254,7 @@ pub(crate) fn launcher_programs(
     let mut programs: Vec<String> = super::scan::LAUNCHER_HELPER_EXECUTABLES
         .iter()
         .map(|exe| exe.to_string())
-        .chain(super::launcher_library::POLICY.windows.iter().cloned())
+        .chain(super::launcher_library::policy(|p| p.windows.clone()))
         .collect();
     programs.extend(
         super::launcher_rules::load(Some(data_dir))

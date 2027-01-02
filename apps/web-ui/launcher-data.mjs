@@ -89,7 +89,14 @@ try {
     const [row] = await state.loadstring(prefix + '\n' + read(path),path,true)();
     return [unpack(row),unpack((await plan('launcher',row))[0])];
   }
-  const [rules] = await state.loadstring(read('src/community/libraryRules.luau'),'library rules',true)();
+  const base = '../../exevery-core/src/container/';
+  const [shared, modules] = await state.loadstring('return {},{}','library',true)();
+  const order = read(base+'launcher_recipes/order.txt').trim().split('\n');
+  for (const [i,id] of order.entries()) {
+    const [mod] = await state.loadstring(read(base+'launcher_recipes/'+id+'.luau'),id,true)(shared);
+    modules.set(i+1,mod);
+  }
+  const [rules] = await state.loadstring(read('src/community/libraryRules.luau'),'library rules',true)(modules);
   const {identities, artwork, clientCache, helpers, reporting, skipProgramIcons} = unpack(rules);
   const unique = (rows,key) => new Set(rows.map(r=>r[key])).size === rows.length;
   if (!unique(identities,'store') || !unique(artwork,'prefix')) throw Error('Duplicate library rule');
@@ -111,7 +118,7 @@ try {
     paths.filter(p=>p!==undefined).forEach(checkPath);
   }
   emit('src/app/launcherHelpers.json',helpers);
-  const [library] = await state.loadstring(read('../../exevery-core/src/container/launcher_library.luau'), 'stores', true)();
+  const [library] = await state.loadstring(read(base+'launcher_library.luau'), 'stores', true)(shared,modules);
   const [projection] = await library.get('shell_policy')();
   const shell = unpack(projection);
   for (const key of ['id','store','prefix','scheme']) {

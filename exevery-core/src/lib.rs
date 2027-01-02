@@ -12,6 +12,7 @@ mod cli;
 mod community_recs;
 mod companion_files;
 mod container;
+pub use container::launcher_updates;
 mod crash_signals;
 mod dotnet;
 mod download;

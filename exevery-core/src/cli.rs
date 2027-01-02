@@ -18,6 +18,12 @@ pub struct Cli<E: ExtraCommands> {
 #[derive(Debug, Subcommand)]
 enum TopCommand<E: ExtraCommands> {
     Profile(ProfileCommand),
+    /// Verified artwork rules for a single installation.
+    LauncherView {
+        #[arg(long)]
+        data_dir: PathBuf,
+        instance_id: String,
+    },
     Catalog(CatalogCommand),
     Onboarding(OnboardingCommand),
     App(AppCommand),
@@ -1509,6 +1515,10 @@ fn catalog_filters(args: CatalogFilterArgs, query: Option<String>) -> catalog::C
 
 pub fn dispatch<E: ExtraCommands>(cli: Cli<E>) -> Result<()> {
     match cli.command {
+        TopCommand::LauncherView {
+            data_dir,
+            instance_id,
+        } => instance::write_json(&crate::launcher_updates::view(&data_dir, &instance_id)?),
         TopCommand::Profile(profile_cmd) => match profile_cmd.command {
             ProfileSubcommand::Schema { .. } => profile::cmd_schema(),
             ProfileSubcommand::Validate { profile_dir, .. } => profile::cmd_validate(&profile_dir),

@@ -18,13 +18,14 @@ public struct LibraryArtworkSources {
 
     /// The Windows environment's folder (the one that has `drive_c`).
     let prefix: URL
+    var selectedRules: [LibraryRules.Artwork]? = nil
     private var drive: URL { prefix.appendingPathComponent("drive_c", isDirectory: true) }
 
     static let videoMaximumBytes = 40 * 1024 * 1024
 
     /// Best first.
     func candidates(_ game: Game, kind: LibraryArtworkKind) -> [Candidate] {
-        guard let rule = LibraryRules.artwork(for: game.registrationID) else { return [] }
+        guard let rule = (selectedRules ?? LibraryRules.bundled?.artwork ?? []).first(where: { game.registrationID.hasPrefix($0.prefix) }) else { return [] }
         let key = String(game.registrationID.dropFirst(rule.prefix.count))
         if let folders = rule.folders { return folderImages(folders, id: game.storeAppID ?? key, kind: kind) }
         if let catalog = rule.catalog { return catalogImages(catalog, id: game.catalogID, kind: kind) }

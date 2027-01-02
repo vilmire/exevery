@@ -62,13 +62,23 @@ fn libraries() -> String {
 }
 
 fn main() {
+    let dir = "src/container/launcher_recipes";
+    println!("cargo:rerun-if-changed={dir}");
+    let mut recipes = String::new();
+    for id in fs::read_to_string(format!("{dir}/order.txt"))
+        .unwrap()
+        .lines()
+    {
+        let source = fs::read_to_string(format!("{dir}/{id}.luau")).unwrap();
+        recipes.push_str(&format!("({id:?},{source:?}),\n"));
+    }
     let clients = sources("../apps/web-ui/src/community/launchers", false);
     let profiles = sources("../profiles", true);
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("launchers.rs");
     fs::write(
         out,
         format!(
-            "const SOURCES:&[(&str,&str)]={clients};\nconst PROFILES:&[(&str,&str)]={profiles};\nconst LIBRARIES:&[(&str,&str)]={};",
+            "pub(crate) const RECIPES:&[(&str,&str)]=&[{recipes}];\nconst SOURCES:&[(&str,&str)]={clients};\nconst PROFILES:&[(&str,&str)]={profiles};\nconst LIBRARIES:&[(&str,&str)]={};",
             libraries()
         ),
     )

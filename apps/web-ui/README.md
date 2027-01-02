@@ -19,13 +19,19 @@ Commit the generated JSON alongside the declarations. Check the two agree
 with `node launcher-data.mjs --check`.
 
 - `profiles/*/settings.luau` supplies names, sign-in settings and setup steps.
-- `exevery-core/src/container/launcher_library.luau` defines client recognition,
-  launch routes, library paths and support log locations.
-- `src/community/launchers/`, `libraryRules.luau` and `distribution.luau` supply
-  the catalog, local artwork rules and publisher download policies.
+- Each file under `exevery-core/src/container/launcher_recipes/` defines one
+  client's launch, registration, artwork and runner rules. `order.txt` lists
+  the defaults. `launcher_library.luau`, `runner_policy.luau` and
+  `src/community/libraryRules.luau` compose those modules.
+- The paired discovery script lives in the profile's `library.luau` or in
+  `src/community/launchers/library/`. Discovery runs in a separate sandbox
+  with the installation's existing drive grant.
+- `src/community/distribution.luau` contains publisher download policies.
 
-Only bundled declarations enter this build. Imported recipes cannot register
-global link schemes, grant certificate trust or add support log locations.
+Only bundled declarations enter this build. An installation can pin an
+independently signed module and scan in `launcher-recipe.json` after review.
+Imported recipes cannot register global link schemes, grant certificate trust
+or add support log locations.
 
 ## Bridge modes
 

@@ -646,6 +646,7 @@ extension ShellHTTPBridge {
             markers.append("\(url.path):\(date.timeIntervalSince1970):\(attrs[.size] ?? 0)")
         }
         mark(instanceURL.appendingPathComponent("library-scan.json"))
+        mark(instanceURL.appendingPathComponent("launcher-recipe.json"))
         var roots = ["c:": drive]
         let devices = prefix.appendingPathComponent("dosdevices")
         for link in (try? fm.contentsOfDirectory(at: devices, includingPropertiesForKeys: nil)) ?? [] {

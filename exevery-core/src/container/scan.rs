@@ -336,6 +336,7 @@ pub fn scan_container_games(
     instance_dir: &Path,
     record: &InstanceRecord,
 ) -> Result<ContainerScanResult> {
+    let _scope = library::enter(instance_dir, record)?;
     let prefix_dir = resolve_container_prefix_dir(instance_dir, record)?;
     if let Some(data_dir) = infer_data_dir_from_prefix(&prefix_dir) {
         let _ = list_external_drives_status(&data_dir);
@@ -360,6 +361,15 @@ pub fn scan_container_games(
     } else {
         None
     };
+    let mut saved = saved;
+    if let Some(scan) = library::active_scan() {
+        let access = saved.as_ref().and_then(|s| s.drive_access);
+        saved = Some(super::library_scan::Saved {
+            source: scan,
+            drives: access == Some(true),
+            drive_access: access,
+        });
+    }
     let (source, drives, drive_access) = match saved {
         // Without a registered launcher only the answer about drives counts.
         Some(saved) => (

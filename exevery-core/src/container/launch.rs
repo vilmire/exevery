@@ -411,6 +411,7 @@ fn forward_in_session(
     if let Some(rt) = runtime_dir {
         cmd.env("EXEVERY_METAL_RUNTIME_DIR", rt);
     }
+    super::launcher_library::bind_runner(&mut cmd);
     cmd.output()
         .with_context(|| format!("failed to run {runner} {mode}"))
 }
@@ -430,6 +431,7 @@ pub fn forward_registration_to_live_session(
     documents: &[String],
     program_args: &[String],
 ) -> Result<()> {
+    let _scope = super::launcher_library::enter(inst_dir, record)?;
     let store = if let Some(guard) = reviewed {
         guard.check(inst_dir, record, &record.instance_id, Some(registration_id))?
     } else {
@@ -644,6 +646,7 @@ pub fn cmd_container_launch_with_documents(
     // old producer's final state write. Stop intentionally does not take it.
     let _action_lock = crate::instance::InstanceActionLock::acquire(&inst_dir, instance_id)?;
     let mut record = read_instance(&inst_dir)?;
+    let _scope = super::launcher_library::enter(&inst_dir, &record)?;
     if let Some(guard) = &reviewed {
         let store = guard.check(&inst_dir, &record, instance_id, registration_id)?;
         if !program_args.is_empty() {
@@ -1386,6 +1389,7 @@ pub fn cmd_container_launch_with_documents(
     cmd.env("EXEVERY_OWNED_CONTROL_DIR", &control_path)
         .env("EXEVERY_OWNED_CONTROL_TOKEN", &control_token)
         .env("EXEVERY_OWNED_INSTANCE_PATH", inst_dir.canonicalize()?);
+    super::launcher_library::bind_runner(&mut cmd);
     let mut child = cmd.spawn().with_context(|| {
         format!("failed to spawn macOS 3D Metal runner {runner_bin} for container {instance_id}")
     })?;

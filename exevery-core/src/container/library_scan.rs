@@ -15,7 +15,7 @@ struct Store {
     name: String,
     prefix: String,
     /// The link scheme a launcher the app knows answers to.
-    scheme: Option<&'static str>,
+    scheme: Option<String>,
     bundled: bool,
 }
 
@@ -73,10 +73,12 @@ fn declared(source: &str) -> mlua::Result<Declared> {
         let comment = comment.trim_matches(blank);
         if let Some(name) = comment.strip_prefix("games:") {
             let name = name.trim();
-            let known = super::launcher_library::POLICY
-                .clients
-                .iter()
-                .find(|c| c.store == name);
+            let known = super::launcher_library::policy(|p| {
+                p.clients
+                    .iter()
+                    .find(|c| c.store == name)
+                    .map(|c| (c.id.clone(), c.prefix.clone(), c.scheme.clone()))
+            });
             let named = (2..=24).contains(&name.len())
                 && name != "library"
                 && name
@@ -87,11 +89,14 @@ fn declared(source: &str) -> mlua::Result<Declared> {
             }
             out.store = Some(Store {
                 name: name.into(),
-                prefix: known.map_or_else(|| format!("{name}-"), |k| k.prefix.clone()),
-                scheme: known.map(|k| k.scheme.as_str()),
-                bundled: known
-                    .and_then(|c| crate::launcher_catalog::library_script(&c.id))
-                    .is_some_and(|script| script.trim() == source.trim()),
+                prefix: known
+                    .as_ref()
+                    .map_or_else(|| format!("{name}-"), |k| k.1.clone()),
+                scheme: known.as_ref().map(|k| k.2.clone()),
+                bundled: super::launcher_library::verified_scan(source)
+                    || known
+                        .and_then(|c| crate::launcher_catalog::library_script(&c.0))
+                        .is_some_and(|script| script.trim() == source.trim()),
             });
         } else if let Some(folder) = comment.strip_prefix("appdata:") {
             let folder = folder.trim().trim_end_matches('/');
@@ -633,7 +638,7 @@ fn store_game(
             || preset.iter().any(|a| a == arg)
             || folder.as_deref() == Some(arg)
     })?;
-    let uri = link_of(row, prefix, &client_path, store.scheme, &args)?;
+    let uri = link_of(row, prefix, &client_path, store.scheme.as_deref(), &args)?;
     let code = |key: &str| -> mlua::Result<Option<String>> {
         let value: Option<String> = row.raw_get(key)?;
         if value.as_deref().is_some_and(|v| !plain(v, 128)) {
@@ -1124,7 +1129,7 @@ pub(super) fn scan(
                     let clients = client.is_some_and(|r| {
                         r.path.replace('\\', "/").eq_ignore_ascii_case(&owner)
                     });
-                    let stores = store.is_some_and(|s| s.scheme == Some(scheme.as_str()));
+                    let stores = store.is_some_and(|s| s.scheme.as_deref() == Some(scheme.as_str()));
                     if !(clients || stores)
                         || id_prefix.as_deref().is_some_and(|p| !own(p))
                         || !(2..=32).contains(&scheme.len())
@@ -1224,5 +1229,13 @@ pub(super) fn scan(
             .exec()
     })?;
     out.borrow_mut().watch_files.extend(watch.into_inner());
+    Ok(())
+}
+
+pub(super) fn validate_update(source: &str) -> Result<()> {
+    declared(source)?;
+    let lua = Lua::new();
+    lua.sandbox(true)?;
+    lua.load(source).set_mode(ChunkMode::Text).into_function()?;
     Ok(())
 }

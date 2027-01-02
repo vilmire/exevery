@@ -22,11 +22,13 @@ interface NoticeOptions {
   toast?: boolean;
   subject?: string;
   destination?: NoticeDestination;
+  action?: { label: string; open(): void };
 }
 
 export interface Notice {
   subject?: string;
   destination?: NoticeDestination;
+  action?: { label: string; open(): void };
   id: number;
   level: NoticeLevel;
   message: string;
@@ -82,12 +84,12 @@ export function notify(message: string, level: NoticeLevel = 'info', options: No
   const text = (logStart >= 0 ? `${message.slice(0, logStart)} ${seeDiagnostics}` : message).trim();
   if (!text) return;
   const now = Date.now();
-  const { subject, destination } = options;
+  const { subject, destination, action } = options;
   const last = notices[0];
   const duplicate = last && last.level === level && last.subject === subject &&
-    sameDestination(last.destination, destination) && now - last.at < 5000 &&
+    last.action?.label === action?.label && sameDestination(last.destination, destination) && now - last.at < 5000 &&
     (last.message === text || trText(last.message) === trText(text));
-  const notice = duplicate ? last : { id: nextId++, level, message: text, at: now, subject, destination };
+  const notice = duplicate ? last : { id: nextId++, level, message: text, at: now, subject, destination, action };
   if (duplicate) {
     notice.at = now;
   } else {
@@ -322,9 +324,9 @@ function timeText(at: number): string {
   return d.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
-function linkFor({ destination, id }: Notice): string {
-  if (!destination || !visit) return '';
-  const text = typeof destination === 'object' ? 'App Details'
+function linkFor({ destination, id, action }: Notice): string {
+  if (!action && (!destination || !visit)) return '';
+  const text = action ? action.label : typeof destination === 'object' ? 'App Details'
     : destination === 'refresh-drives' ? '새로고침'
     : destination === 'taskbar' ? 'Notification settings' : destination === 'drives' ? '드라이브 및 폴더' : 'Storage locations';
   return `<button type="button" class="btn-text" data-notice-open="${id}">${esc(trText(text))} ›</button>`;
@@ -410,11 +412,13 @@ function wirePanel(panel: HTMLElement): void {
     }
     if (button.dataset.noticeOpen) {
       const id = Number(button.dataset.noticeOpen);
-      const target = notices.find(n => n.id === id)?.destination;
-      if (!target) return;
+      const notice = notices.find(n => n.id === id);
+      if (!notice) return;
       unreadIds.delete(id);
       closeNoticePanel();
-      return visit?.(target);
+      if (notice.action) return notice.action.open();
+      if (notice.destination) visit?.(notice.destination);
+      return;
     }
     const clear = button.hasAttribute('data-notice-clear');
     if (!clear && !button.hasAttribute('data-notice-read')) return;

@@ -1,0 +1,11 @@
+steam
+epic-games
+battlenet
+ea-app
+gog-galaxy
+purple
+hoyoplay
+ubisoft-connect
+riot-client
+nexon-plug
+stove

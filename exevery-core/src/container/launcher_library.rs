@@ -1,36 +1,154 @@
-//! Only compiled-in code receives these readers. Community recipes never
-//! receive a native handle, a registry hive or a host path.
+//! Trusted recipe modules have scoped readers. Community scans run separately.
+use super::launcher_updates::Package;
 use super::*;
 use mlua::{FromLuaMulti, IntoLuaMulti, Lua, LuaSerdeExt, ObjectLike, Table};
+use std::{cell::RefCell, rc::Rc};
+
+struct Library {
+    lua: Lua,
+    package: Option<Package>,
+    policy: HostPolicy,
+    runner: serde_json::Value,
+    view: serde_json::Value,
+}
+
+fn build(package: Option<Package>) -> Result<Library> {
+    let lua = Lua::new();
+    lua.sandbox(true)?;
+    lua.set_memory_limit(16 * 1024 * 1024)?;
+    let arguments =
+        lua.create_function(|_, id: String| Ok(crate::launcher_catalog::profile_arguments(&id)))?;
+    let library = lua.create_table()?;
+    let modules = lua.create_table()?;
+    let recipes = crate::launcher_catalog::RECIPES;
+    let extra = package
+        .as_ref()
+        .filter(|p| !recipes.iter().any(|(id, _)| *id == p.id))
+        .map(|p| (p.id.as_str(), p.policy.as_str()));
+    for (id, default) in recipes.iter().copied().chain(extra) {
+        let code = package
+            .as_ref()
+            .filter(|p| p.id == id)
+            .map_or(default, |p| p.policy.as_str());
+        let module = lua
+            .load(code)
+            .set_mode(mlua::chunk::ChunkMode::Text)
+            .set_name(id)
+            .call::<Table>((library.clone(), arguments.clone()))?;
+        if !module.contains_key("view")? {
+            module.set("view", lua.create_table()?)?;
+        }
+        modules.push(module)?;
+    }
+    let runner = lua.from_value(
+        lua.load(include_str!("runner_policy.luau"))
+            .call(modules.clone())?,
+    )?;
+    let view: serde_json::Value = lua.from_value(
+        lua.load(include_str!(
+            "../../../apps/web-ui/src/community/libraryRules.luau"
+        ))
+        .call(modules.clone())?,
+    )?;
+    let library = lua
+        .load(include_str!("launcher_library.luau"))
+        .call::<Table>((library, modules))?;
+    let policy = lua.from_value(library.call_function("host_policy", ())?)?;
+    lua.set_named_registry_value("library", library)?;
+    Ok(Library {
+        lua,
+        package,
+        policy,
+        runner,
+        view,
+    })
+}
 
 thread_local! {
-    static VM: Lua = {
-        let lua = Lua::new();
-        lua.sandbox(true).expect("sandbox bundled library");
-        let arguments=lua.create_function(|_,id:String| Ok(crate::launcher_catalog::profile_arguments(&id))).expect("profile arguments");
-        let library = lua.load(include_str!("launcher_library.luau")).call::<Table>(arguments).expect("bundled library");
-        lua.set_named_registry_value("library", library).expect("store library");
-        lua
-    };
+    static DEFAULT: Rc<Library> = Rc::new(build(None).expect("launcher defaults"));
+    static ACTIVE: RefCell<Option<Rc<Library>>> = const { RefCell::new(None) };
+}
+
+fn current() -> Rc<Library> {
+    ACTIVE
+        .with_borrow(Clone::clone)
+        .unwrap_or_else(|| DEFAULT.with(Rc::clone))
+}
+
+fn with_vm<T>(f: impl FnOnce(&Lua) -> T) -> T {
+    f(&current().lua)
+}
+
+pub(super) fn policy<T>(f: impl FnOnce(&HostPolicy) -> T) -> T {
+    f(&current().policy)
+}
+
+pub(super) fn bind_runner(cmd: &mut Command) {
+    let active = current();
+    cmd.env_remove("EXEVERY_LAUNCHER_RULES");
+    if active.package.is_some() {
+        cmd.env("EXEVERY_LAUNCHER_RULES", active.runner.to_string());
+    }
+}
+
+pub(super) fn view() -> serde_json::Value {
+    current().view.clone()
+}
+
+pub(super) fn runner_defaults() -> serde_json::Value {
+    DEFAULT.with(|lib| lib.runner.clone())
+}
+
+pub(super) fn active_scan() -> Option<String> {
+    current().package.as_ref().map(|p| p.scan.clone())
+}
+
+pub(super) fn verified_scan(source: &str) -> bool {
+    current()
+        .package
+        .as_ref()
+        .is_some_and(|p| p.scan.trim() == source.trim())
+}
+
+pub(crate) struct Scope(Option<Rc<Library>>);
+impl Drop for Scope {
+    fn drop(&mut self) {
+        ACTIVE.replace(self.0.take());
+    }
+}
+
+pub(crate) fn enter(dir: &Path, record: &InstanceRecord) -> Result<Scope> {
+    let next = super::launcher_updates::active(dir, record)?
+        .map(|p| build(Some(p)))
+        .transpose()?
+        .map(Rc::new);
+    Ok(Scope(ACTIVE.replace(next)))
+}
+
+pub(super) fn check(package: Package) -> Result<()> {
+    let lib = build(Some(package))?;
+    let table: Table = lib.lua.named_registry_value("library")?;
+    table.call_function::<Table>("shell_policy", ())?;
+    Ok(())
 }
 
 pub(super) fn call<T: FromLuaMulti>(name: &str, args: impl IntoLuaMulti) -> T {
-    VM.with(|lua| {
+    with_vm(|lua| {
         let library: Table = lua.named_registry_value("library").expect("library");
         library
             .call_function(name, args)
-            .expect("bundled launcher rule")
+            .expect("verified launcher rule")
     })
 }
 
 pub(super) fn decode<T: serde::de::DeserializeOwned>(name: &str, args: impl IntoLuaMulti) -> T {
     let value: mlua::Value = call(name, args);
-    VM.with(|lua| lua.from_value(value).expect("bundled launcher data"))
+    with_vm(|lua| lua.from_value(value).expect("verified launcher data"))
 }
 
-/// Only bundled policy receives probes, scoped to this prefix and this call.
+/// Only verified policy receives probes, scoped to this prefix and this call.
 pub(super) fn resolve<T: FromLuaMulti>(prefix: &Path, name: &str, args: impl IntoLuaMulti) -> T {
-    VM.with(|lua| {
+    with_vm(|lua| {
         let roots = [("C:".to_string(), prefix.join("drive_c"))];
         lua.scope(|scope| {
             let probes = lua.create_table()?;
@@ -109,7 +227,7 @@ pub(super) fn resolve<T: FromLuaMulti>(prefix: &Path, name: &str, args: impl Int
             values.push_front(mlua::Value::Table(probes));
             library.call_function(name, values)
         })
-        .expect("bundled launcher paths")
+        .expect("verified launcher paths")
     })
 }
 
@@ -120,7 +238,7 @@ pub(super) fn registry_games(
     client: Option<&str>,
 ) -> Vec<DiscoveredContainerGame> {
     type Query = (String, Vec<String>, BTreeMap<String, String>);
-    VM.with(|lua| {
+    with_vm(|lua| {
         lua.scope(|scope| {
             let read = lua.create_table()?;
             read.set(
@@ -161,7 +279,7 @@ pub(super) struct Registration {
 
 pub(super) fn registration(store: &str, registry: bool, link: bool) -> Registration {
     let result = call("registration", (store, registry, link));
-    VM.with(|lua| lua.from_value(result).expect("registration policy"))
+    with_vm(|lua| lua.from_value(result).expect("registration policy"))
 }
 
 #[derive(Deserialize)]
@@ -187,7 +305,7 @@ pub(crate) struct HostPolicy {
 }
 
 pub(crate) static POLICY: std::sync::LazyLock<HostPolicy> =
-    std::sync::LazyLock::new(|| decode("host_policy", ()));
+    std::sync::LazyLock::new(|| build(None).expect("launcher defaults").policy);
 
 fn program(path: &str) -> Option<String> {
     path.rsplit(['/', '\\']).next().map(str::to_ascii_lowercase)
@@ -254,7 +372,12 @@ pub(super) fn discover(
         // its script also drops the stale ones.
         let mut programs: Vec<String> = name.clone().into_iter().collect();
         programs.extend(registrations.iter().filter_map(|r| program(&r.path)));
-        for client in POLICY.clients.iter().filter(|c| c.registration.is_some()) {
+        for client in current()
+            .policy
+            .clients
+            .iter()
+            .filter(|c| c.registration.is_some())
+        {
             if preset == Some(client.id.as_str())
                 || registrations
                     .iter()
@@ -271,7 +394,14 @@ pub(super) fn discover(
             if !done.insert(launcher) {
                 continue;
             }
-            if let Some(script) = crate::launcher_catalog::library_script(launcher) {
+            let active = current();
+            if let Some(script) = active
+                .package
+                .as_ref()
+                .filter(|p| p.id == launcher)
+                .map(|p| p.scan.as_str())
+                .or_else(|| crate::launcher_catalog::library_script(launcher))
+            {
                 scan(script, &mut found)?;
             }
         }
@@ -295,7 +425,7 @@ pub(super) fn discover(
         found.games = super::launcher_rules::games(rule, prefix, &allowed, client);
     }
     let output = RefCell::new(found);
-    VM.with(|lua| {
+    with_vm(|lua| {
         lua.scope(|scope| {
             let read = lua.create_table()?;
             read.set(
@@ -374,9 +504,9 @@ pub(super) struct Preset {
 pub(super) fn preset(id: &str, active_path: &str, launching: bool) -> Option<Preset> {
     let result: Option<Table> = call("preset", (id, active_path, launching));
     result.map(|row| {
-        VM.with(|lua| {
+        with_vm(|lua| {
             lua.from_value(mlua::Value::Table(row))
-                .expect("bundled launcher preset")
+                .expect("verified launcher preset")
         })
     })
 }

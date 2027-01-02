@@ -71,7 +71,8 @@ mod portable;
 pub use portable::*;
 mod catalog_readers;
 mod installed;
-mod launcher_library;
+pub(crate) mod launcher_library;
+pub mod launcher_updates;
 pub(crate) use launcher_library::POLICY as LAUNCHER_POLICY;
 
 pub fn is_launcher_registration(id: &str) -> bool {

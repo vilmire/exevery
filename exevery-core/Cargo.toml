@@ -13,6 +13,7 @@ serde_json = "1"
 regex = "1"
 serde_yaml = "0.9"
 sha2 = "0.10"
+ed25519-dalek = {version="2.2",default-features=false,features=["std"]}
 # macOS can hand over file names decomposed (NFD), while Wine and the scripts
 # expect NFC, so user-supplied names are normalized on the way in.
 unicode-normalization = "0.1"
