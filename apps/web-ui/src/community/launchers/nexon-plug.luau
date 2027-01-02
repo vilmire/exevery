@@ -22,6 +22,7 @@ return {
         key = "Software\\Wow6432Node\\Nexon",
         folder = "RootPath",
         exe = "Executable",
+        uninstallClient = "NeopleLauncher.exe",
         code = {
             uninstallArgument = "-game:",
         },

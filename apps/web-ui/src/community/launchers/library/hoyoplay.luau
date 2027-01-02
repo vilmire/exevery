@@ -30,6 +30,25 @@ local function channel(read)
     end
     return values.channel.."_"..values.sub_channel
 end
+-- A moved Unity game can leave only its default path in the catalog.
+local function moved(folder,exe)
+    local match
+    for _,drive in read.drives do
+        if drive=="C:" then continue end
+        local dir=drive.."/Exevery Games/"..folder
+        local file=dir.."/"..exe
+        local data=dir.."/"..exe:sub(1,-5).."_Data/"
+        local function present(p)
+            return (read.size(p) or 0)>0 and read.inside(dir,p)
+        end
+        if present(file) and present(dir.."/UnityPlayer.dll") and present(data.."globalgamemanagers")
+            and present(data.."StreamingAssets/res_versions.json") then
+            if match then return end
+            match=file
+        end
+    end
+    return match
+end
 local function locate(read,game,key)
     local exe=game.gameInstallStatus.gameExeName
     local dir=path(game.installPath)
@@ -44,6 +63,9 @@ local function locate(read,game,key)
         dir=file:match("^(.+)/")
     end
     -- The catalog lists default paths even for games never installed.
+    if not read.size(file) and game.downloading~=true and dir:lower():match("^c:/") then
+        return moved(folder,exe),true
+    end
     if (read.size(file) or 0)==0 or not read.inside(dir,file) then return end
     return file
 end
@@ -75,12 +97,12 @@ for key,game in records do
         or (game.packageName~=nil and type(game.packageName)~="string") or key~=game.gameBiz..(game.packageName or "")
         or type(game.installPath)~="string" or type(game.gameShortcutName)~="string"
         or type(game.gameInstallStatus)~="table" or type(game.gameInstallStatus.gameExeName)~="string" then return end
-    local exe=locate(read,game,key)
+    local exe,relocated=locate(read,game,key)
     if not exe then continue end
     local selector="--game="..game.gameBiz
     local label=game.gameShortcutName
     local link=base.."/Microsoft/Windows/Start Menu/Programs/HoYoPlay/"..label..".lnk"
-    local verified=read.shortcut_matches(link,read.client,selector)
+    local verified=not relocated and read.shortcut_matches(link,read.client,selector)
     table.insert(games,{id="hoyoplay-"..key,label=label,path=if verified then read.client else exe,
         args=if verified then {selector} else nil,install_dir=exe:match("^(.+)/"),store="hoyoplay"})
 end

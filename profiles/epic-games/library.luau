@@ -50,8 +50,9 @@ end
 local function add(app,title,dir,exe,item,art)
     if not app:match("^[%w%._%-]+$") or title=="" or dir=="" or not exe:lower():match("%.exe$") then return end
     local file=dir.."/"..exe
-    -- The core alone can verify per-user installs against .egstore.
-    if not file:lower():match("^c:/users/") and ((read.size(file) or 0)==0 or not read.inside(dir,file)) then return end
+    -- The core checks protected installs against .egstore.
+    if table.find(read.drives,file:sub(1,2):upper()) and not file:lower():match("^c:/users/")
+        and ((read.size(file) or 0)==0 or not read.inside(dir,file)) then return end
     local catalog=if #item==32 and item:match("^%x+$") then item:lower() else nil
     local game={id="epic-"..key(app),label=title,path=file,store="epic-games",store_app_id=app,
         epic_catalog_id=catalog,artwork=art,launch_uri="com.epicgames.launcher://apps/"..app.."?action=launch&silent=true"}

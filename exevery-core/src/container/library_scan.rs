@@ -16,6 +16,7 @@ struct Store {
     prefix: String,
     /// The link scheme a launcher the app knows answers to.
     scheme: Option<&'static str>,
+    bundled_epic: bool,
 }
 
 /// What a script asks for in the comment lines it starts with. Every recipe,
@@ -88,6 +89,9 @@ fn declared(source: &str) -> mlua::Result<Declared> {
                 name: name.into(),
                 prefix: known.map_or_else(|| format!("{name}-"), |k| k.prefix.clone()),
                 scheme: known.map(|k| k.scheme.as_str()),
+                bundled_epic: name == "epic-games"
+                    && crate::launcher_catalog::library_script(name)
+                        .is_some_and(|script| script.trim() == source.trim()),
             });
         } else if let Some(folder) = comment.strip_prefix("appdata:") {
             let folder = folder.trim().trim_end_matches('/');
@@ -328,18 +332,22 @@ fn private_name(name: &str) -> bool {
     ["USERS", "WINDOWS", "DRIVE_C"].contains(&name.as_str())
 }
 
-/// A drive that is the whole Mac, the home folder or a parent of this
-/// environment is not one to search.
-fn public_drive(roots: &[(String, PathBuf)], letter: &str) -> bool {
+fn drive_pair(roots: &[(String, PathBuf)], letter: &str) -> Option<(PathBuf, PathBuf)> {
     let find = |name: &str| {
         let (_, path) = roots.iter().find(|(d, _)| d.eq_ignore_ascii_case(name))?;
         path.canonicalize().ok()
     };
-    let (Some(drive), Some(own)) = (find(letter), find("C:")) else {
-        return false;
-    };
+    let drive = find(letter)?;
     let home = std::env::var_os("HOME").and_then(|h| PathBuf::from(h).canonicalize().ok());
-    !own.starts_with(&drive) && !home.is_some_and(|h| h.starts_with(&drive))
+    if home.is_some_and(|h| h.starts_with(&drive)) {
+        return None;
+    }
+    Some((drive, find("C:")?))
+}
+
+/// Never expose a drive containing the environment to the scanner.
+fn public_drive(roots: &[(String, PathBuf)], letter: &str) -> bool {
+    drive_pair(roots, letter).is_some_and(|(drive, own)| !own.starts_with(drive))
 }
 
 fn local_file(roots: &[(String, PathBuf)], path: &str, reach: Reach) -> Option<PathBuf> {
@@ -347,6 +355,20 @@ fn local_file(roots: &[(String, PathBuf)], path: &str, reach: Reach) -> Option<P
         return None;
     }
     unlinked_path(roots, path)
+}
+
+/// Registry scans receive only the drives already allowed by the caller.
+pub(super) fn registered_program(roots: &[(String, PathBuf)], path: &str) -> bool {
+    local_file(
+        roots,
+        path,
+        Reach {
+            drives: true,
+            data: &[],
+        },
+    )
+    .and_then(|file| file.metadata().ok())
+    .is_some_and(|meta| meta.is_file() && meta.len() > 0)
 }
 
 fn unlinked_path(roots: &[(String, PathBuf)], path: &str) -> Option<PathBuf> {
@@ -501,6 +523,38 @@ fn user_game(roots: &[(String, PathBuf)], path: &str, root: &str) -> bool {
         && unlinked_path(roots, &format!("{root}{folder}/.egstore")).is_some_and(|p| p.is_dir())
 }
 
+// The storage volume also contains the prefix, so it must stay out of
+// read.drives. Check only the sibling Epic library, without exposing file APIs.
+fn storage_epic_game(roots: &[(String, PathBuf)], path: &str) -> bool {
+    if !well_formed(path) || path[3..].split('/').any(private_name) {
+        return false;
+    }
+    let letter = &path[..2];
+    if matches!(letter.to_ascii_uppercase().as_str(), "C:" | "Z:") {
+        return false;
+    }
+    let root = format!("{letter}/Epic/");
+    if !path.starts_with(&root) {
+        return false;
+    }
+    let Some((volume, c)) = drive_pair(roots, letter) else {
+        return false;
+    };
+    if !c.starts_with(volume.join("Exevery Library")) || !user_game(roots, path, &root) {
+        return false;
+    }
+    let game = path[root.len()..].split('/').next().unwrap_or_default();
+    fs::read_dir(volume.join("Epic").join(game).join(".egstore")).is_ok_and(|entries| {
+        entries.take(256).flatten().any(|entry| {
+            entry
+                .path()
+                .extension()
+                .is_some_and(|ext| ext == "manifest")
+                && entry.metadata().is_ok_and(|m| m.is_file() && m.len() > 0)
+        })
+    })
+}
+
 /// A game from the launcher's own records. Its files may be missing or on a
 /// drive that is not read, which leaves the game out rather than failing.
 fn store_game(
@@ -526,6 +580,7 @@ fn store_game(
     if !path.eq_ignore_ascii_case(&client_path)
         && !guest(roots, &path, reach)
         && !user_root.is_some_and(|root| user_game(roots, &path, root))
+        && !(reach.drives && store.bundled_epic && storage_epic_game(roots, &path))
     {
         return Ok(None);
     }

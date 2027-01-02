@@ -57,6 +57,9 @@ pub(super) struct Rule {
     label: Option<String>,
     folder: String,
     exe: String,
+    /// Some clients record a game under its uninstall key instead of the store.
+    #[serde(default)]
+    uninstall_client: Option<String>,
     /// `exe` is a file name in `folder`, possibly followed by arguments.
     #[serde(default)]
     exe_in_folder: bool,
@@ -112,6 +115,16 @@ fn valid_code(code: &str) -> bool {
 
 fn validate(rule: &Rule, builtin: bool) -> Result<()> {
     let exe = &rule.launcher_exe;
+    if let Some(client) = &rule.uninstall_client {
+        ensure!(
+            builtin
+                && matches!(rule.launch, Launch::OpenLauncher)
+                && plain(client, 64)
+                && !client.contains(['/', '\\', ':'])
+                && client.to_ascii_lowercase().ends_with(".exe"),
+            "invalid uninstall client"
+        );
+    }
     ensure!(
         plain(exe, 64) && !exe.contains(['/', '\\']) && exe.to_ascii_lowercase().ends_with(".exe"),
         "launcherExe must be a program's file name"
@@ -282,7 +295,7 @@ fn first_program(command: &str) -> Option<&str> {
     (end == command.len() || command[end..].starts_with([' ', '"'])).then(|| &command[..end])
 }
 
-fn uninstall_entries(system: &str) -> BTreeMap<String, (Option<String>, Option<String>)> {
+fn uninstall_entries(system: &str) -> BTreeMap<String, &str> {
     let mut found = BTreeMap::new();
     for (key, values) in sections(system) {
         let name = child(
@@ -296,13 +309,7 @@ fn uninstall_entries(system: &str) -> BTreeMap<String, (Option<String>, Option<S
             )
         });
         if let Some(name) = name {
-            found.insert(
-                name.to_ascii_lowercase(),
-                (
-                    value(values, "UninstallString"),
-                    value(values, "DisplayName"),
-                ),
-            );
+            found.insert(name.to_ascii_lowercase(), values);
         }
     }
     found
@@ -348,10 +355,15 @@ pub(super) fn games(
     let Ok(hive) = fs::read_to_string(prefix.join(hive_file)) else {
         return vec![];
     };
+    let system;
     let uninstall = match rule.code {
-        Code::UninstallArgument(_) => fs::read_to_string(prefix.join("system.reg"))
-            .map(|s| uninstall_entries(&s))
-            .unwrap_or_default(),
+        Code::UninstallArgument(_) => uninstall_entries(match rule.hive {
+            Hive::System => &hive,
+            Hive::User => {
+                system = fs::read_to_string(prefix.join("system.reg")).unwrap_or_default();
+                &system
+            }
+        }),
         Code::Key => BTreeMap::new(),
     };
     let parent = rule.key.replace('\\', r"\\");
@@ -364,8 +376,8 @@ pub(super) fn games(
         let code = match &rule.code {
             Code::Key => Some(name.to_string()).filter(|c| valid_code(c)),
             Code::UninstallArgument(arg) => entry
-                .and_then(|(command, _)| command.as_deref())
-                .and_then(|c| argument_after(c, arg)),
+                .and_then(|values| value(values, "UninstallString"))
+                .and_then(|c| argument_after(&c, arg)),
         };
         let Some(code) = code else {
             continue;
@@ -373,7 +385,7 @@ pub(super) fn games(
         let label = match &rule.label {
             Some(v) => value(values, v),
             None => entry
-                .and_then(|(_, display)| display.clone())
+                .and_then(|values| value(values, "DisplayName"))
                 .or_else(|| Some(name.to_string())),
         };
         let (Some(label), Some(folder), Some(exe)) =
@@ -422,6 +434,54 @@ pub(super) fn games(
             args: vec![],
             install_dir: Some(folder),
         });
+    }
+    if let Some(client) = &rule.uninstall_client {
+        for (name, values) in uninstall {
+            let (Some(folder), Some(command), Some(label)) = (
+                value(values, "Path"),
+                value(values, "UninstallString"),
+                value(values, "DisplayName"),
+            ) else {
+                continue;
+            };
+            let folder = folder.replace('\\', "/").trim_end_matches('/').to_owned();
+            let command = command.replace('\\', "/");
+            let Some((program, code)) = command.rsplit_once(" -uninstall?") else {
+                continue;
+            };
+            // The uninstall command is evidence only. Never run it or copy its arguments.
+            if !valid_code(code)
+                || !code.eq_ignore_ascii_case(&name)
+                || !program
+                    .trim_matches('"')
+                    .eq_ignore_ascii_case(&format!("{folder}/{client}"))
+                || !super::library_scan::registered_program(roots, &format!("{folder}/{client}"))
+                || !super::library_scan::registered_program(roots, &format!("{folder}/{code}.exe"))
+                || found.iter().any(|g| {
+                    g.install_dir
+                        .as_ref()
+                        .is_some_and(|p| p.eq_ignore_ascii_case(&folder))
+                })
+            {
+                continue;
+            }
+            let id = format!("{}{name}", rule.id_prefix());
+            if found.iter().any(|g| g.id.eq_ignore_ascii_case(&id)) {
+                continue;
+            }
+            found.push(DiscoveredContainerGame {
+                id,
+                label,
+                path: launcher.clone(),
+                store: rule.store.clone(),
+                store_app_id: rule.store_app_id.then_some(code.to_owned()),
+                steam_build_id: None,
+                epic_catalog_id: None,
+                launch_uri: None,
+                args: vec![],
+                install_dir: Some(folder),
+            });
+        }
     }
     found
 }

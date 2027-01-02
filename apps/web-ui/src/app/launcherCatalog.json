@@ -56,7 +56,8 @@
       "launch": "openLauncher",
       "launcherExe": "NexonPlug.exe",
       "store": "nexon",
-      "storeAppId": true
+      "storeAppId": true,
+      "uninstallClient": "NeopleLauncher.exe"
     },
     "downloadPage": "https://platform.nexon.com/nexonplug/html/pop_plug_agreement.html",
     "id": "nexon-plug",
