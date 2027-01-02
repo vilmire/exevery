@@ -160,18 +160,24 @@ function openLabel(item: ShelfItem): string {
   return [trText('Open'), item.title, item.source].filter(Boolean).join(' · ');
 }
 
-const featured = new WeakMap<AppState, string>();
+const featured = new WeakMap<AppState, { latest: string; selected: string }>();
 
-/** An unplayed app is labelled by type. Both actions reuse the tile's own handlers. */
+/** Keep manual browsing stable until the newest launch changes. */
 export function recentBanner(state: AppState, cards: ShelfCard[]): HTMLElement | undefined {
   if (!readRecentBanner()) return;
-  const recent = cards.filter(({ tile }) => tile.dataset.filterInstalled === 'true')
-    .sort((a, b) => a.item.recent - b.item.recent || Number(b.item.pinned) - Number(a.item.pinned));
-  if (!recent.length) return;
+  const recent = cards.filter(({ tile, item }) => tile.dataset.filterInstalled === 'true' && Number.isFinite(item.recent))
+    .sort((a, b) => a.item.recent - b.item.recent);
+  if (!recent.length) {
+    featured.delete(state);
+    return;
+  }
   const host = document.createElement('section');
   host.className = 'library-feature';
   host.setAttribute('aria-label', trText('Recent app banner'));
-  let index = Math.max(0, recent.findIndex(({ item }) => item.key === featured.get(state)));
+  const latest = recent[0].item.key;
+  const choice = featured.get(state);
+  let index = choice?.latest === latest ? Math.max(0, recent.findIndex(({ item }) => item.key === choice.selected)) : 0;
+  if (choice?.latest !== latest) featured.delete(state);
   // Preserve arrow identity across consecutive pointer and keyboard gestures.
   const content = document.createElement('div');
   content.className = 'feature-content';
@@ -183,12 +189,10 @@ export function recentBanner(state: AppState, cards: ShelfCard[]): HTMLElement |
     const primary = tile.querySelector<HTMLButtonElement>('.library-tile-action:not(:disabled):not([data-primary="install"])');
     const running = tile.dataset.filterRunning === 'true';
     const starting = item.entry?.session.phase === 'opening' || !!item.entry?.instance?.launch_phase;
-    const observed = Number.isFinite(item.recent);
-    const group = item.kind === 'games' ? 'Game tiles' : item.kind === 'launchers' ? 'Launcher tiles' : 'App tiles';
     const label = esc(trText(item.entry?.instance?.launch_phase === 'updating_environment' ? 'Updating Windows environment…'
-      : starting ? 'Starting…' : running ? '실행 중' : observed ? '최근 실행' : group));
+      : starting ? 'Starting…' : running ? '실행 중' : '최근 실행'));
     content.innerHTML = `
-      <div class="feature-label">${librarySymbol(observed || running ? 'time' : 'grid')}${label}</div>
+      <div class="feature-label">${librarySymbol('time')}${label}</div>
       <h2 translate="no" aria-live="polite"><button type="button" data-feature-title id="feature-title-${bannerKey}">${esc(item.title)}</button></h2>
       <span class="feature-source" translate="no">${esc(item.source)}</span>
       <div class="feature-actions">
@@ -213,7 +217,7 @@ export function recentBanner(state: AppState, cards: ShelfCard[]): HTMLElement |
     arrows.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
       button.addEventListener('click', () => {
         index = (index + recent.length + Number(button.dataset.direction)) % recent.length;
-        featured.set(state, recent[index].item.key);
+        featured.set(state, { latest, selected: recent[index].item.key });
         paint();
         button.focus({ preventScroll: true });
       });
